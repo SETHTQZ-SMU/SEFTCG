@@ -1,0 +1,71 @@
+{
+  "intro": "Bulk, hits, slabs or sealed: we buy it all, and pay on the spot. Take cash, or get a bonus when you trade towards cards in the tank.",
+  "headlineRate": "Up to 80%",
+  "rates": [
+    {
+      "title": "Hits & chase cards",
+      "rate": "Up to 80%",
+      "description": "Of current market price for Near Mint alt arts, special illustration rares and other chase cards."
+    },
+    {
+      "title": "Graded slabs",
+      "rate": "Up to 85%",
+      "description": "PSA, BGS and CGC slabs. Higher for PSA 10s of popular cards."
+    },
+    {
+      "title": "Sealed product",
+      "rate": "Up to 75%",
+      "description": "Booster boxes, ETBs and collection boxes, factory sealed and undamaged."
+    },
+    {
+      "title": "Bulk",
+      "rate": "From S$1 per 100",
+      "description": "Commons and uncommons. Holos, reverse holos and V/ex cards paid separately."
+    },
+    {
+      "title": "Trade-in bonus",
+      "rate": "+10%",
+      "description": "Extra value when you take store credit towards any card in the tank instead of cash."
+    }
+  ],
+  "wanted": [
+    {
+      "name": "Umbreon VMAX (alt art)",
+      "set": "Evolving Skies",
+      "offer": 900,
+      "note": "Near Mint, raw"
+    },
+    {
+      "name": "Charizard ex SIR",
+      "set": "151",
+      "offer": 95,
+      "note": ""
+    },
+    {
+      "name": "Giratina V (alt art)",
+      "set": "Lost Origin",
+      "offer": 320,
+      "note": ""
+    }
+  ],
+  "steps": [
+    {
+      "title": "Send photos",
+      "body": "Message us clear photos of the fronts and backs, plus a list of what you have."
+    },
+    {
+      "title": "Get an offer",
+      "body": "We check current market prices and reply with a quote, usually within a day."
+    },
+    {
+      "title": "Meet and get paid",
+      "body": "Meet up for a quick condition check, then get paid by PayNow or cash on the spot."
+    }
+  ],
+  "terms": [
+    "Offers are based on current market prices and can change with the market.",
+    "Final offers are confirmed after we've checked the cards in person.",
+    "We don't buy counterfeits, altered cards or proxies.",
+    "Sellers under 18 need a parent or guardian present."
+  ]
+}

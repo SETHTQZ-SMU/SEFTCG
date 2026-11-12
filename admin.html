@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage inventory · SEFTCG</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#030912">
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="assets/css/admin.css">
+  </head>
+  <body class="admin">
+    <main>
+      <div class="page-head container admin-head">
+        <div>
+          <p class="eyebrow">Back office</p>
+          <h1>Manage the tank.</h1>
+        </div>
+        <div class="conn" id="conn"></div>
+      </div>
+
+      <!-- Shown until connected to GitHub -->
+      <section class="container" id="connect-view" hidden>
+        <div class="connect-grid">
+          <form class="panel connect-form" id="connect-form">
+            <h2>Connect to GitHub</h2>
+            <p class="muted">Changes are saved straight to the site's GitHub repo, and go live about a minute later.</p>
+            <div class="form-grid two">
+              <label class="field"><span>Owner</span><input class="input" name="owner" required autocomplete="off"></label>
+              <label class="field"><span>Repo</span><input class="input" name="name" required autocomplete="off"></label>
+            </div>
+            <label class="field"><span>Branch</span><input class="input" name="branch" value="main" required autocomplete="off"></label>
+            <label class="field"><span>Access token</span><input class="input" name="token" type="password" required autocomplete="off" placeholder="github_pat_…"></label>
+            <label class="toggle"><input type="checkbox" name="remember" checked> Remember on this device</label>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Connect</button>
+              <button class="btn btn-ghost" type="button" id="offline">Work offline instead</button>
+            </div>
+          </form>
+          <div class="panel help">
+            <h3>Making a token (once)</h3>
+            <ol>
+              <li>On GitHub, open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Settings → Developer settings → Fine-grained tokens → Generate new token</a>.</li>
+              <li>Under <strong>Repository access</strong>, pick <em>Only select repositories</em> and choose this site's repo.</li>
+              <li>Under <strong>Permissions → Repository</strong>, set <strong>Contents</strong> to <em>Read and write</em>.</li>
+              <li>Generate it, copy it, and paste it here.</li>
+            </ol>
+            <p class="faint">The token stays in this browser only. Only use “Remember” on your own phone or computer.</p>
+            <h3 style="margin-top:20px">Working offline</h3>
+            <p class="faint">Without a token you can still edit, then download the data files and upload them to the repo yourself.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- The editor -->
+      <section class="container" id="editor-view" hidden>
+        <div class="segmented tabs" role="tablist" aria-label="What to edit">
+          <button type="button" role="tab" data-tab="inventory" aria-pressed="true">Inventory</button>
+          <button type="button" role="tab" data-tab="buyback" aria-pressed="false">Buyback</button>
+          <button type="button" role="tab" data-tab="settings" aria-pressed="false">Contact &amp; settings</button>
+        </div>
+
+        <div data-panel="inventory">
+          <div class="toolbar">
+            <div class="toolbar-row">
+              <label class="search-input">
+                <span class="sr-only">Search inventory</span>
+                <span data-icon="search"></span>
+                <input class="input" id="inv-q" type="search" placeholder="Search inventory" autocomplete="off">
+              </label>
+              <label>
+                <span class="sr-only">Status</span>
+                <select class="select" id="inv-status">
+                  <option value="">All statuses</option>
+                  <option value="available">Available</option>
+                  <option value="reserved">Reserved</option>
+                  <option value="sold">Sold</option>
+                </select>
+              </label>
+            </div>
+            <div class="toolbar-row">
+              <button class="btn btn-primary" type="button" id="add"><span data-icon="plus"></span>Add card</button>
+              <label class="btn btn-secondary" tabindex="0"><span data-icon="upload"></span>Import CSV<input type="file" accept=".csv,text/csv" id="import" hidden></label>
+              <button class="btn btn-secondary" type="button" id="export"><span data-icon="download"></span>Export CSV</button>
+              <span class="result-count" id="inv-count"></span>
+            </div>
+          </div>
+          <div class="bulk" id="bulk" hidden>
+            <span id="bulk-count"></span>
+            <button class="btn btn-sm btn-secondary" type="button" data-bulk="available">Mark available</button>
+            <button class="btn btn-sm btn-secondary" type="button" data-bulk="reserved">Mark reserved</button>
+            <button class="btn btn-sm btn-secondary" type="button" data-bulk="sold">Mark sold</button>
+            <button class="btn btn-sm btn-danger" type="button" data-bulk="delete">Delete</button>
+          </div>
+          <div class="inv-list" id="inv-list"></div>
+        </div>
+
+        <div data-panel="buyback" hidden>
+          <form id="buyback-form" class="stack"></form>
+        </div>
+
+        <div data-panel="settings" hidden>
+          <form id="settings-form" class="stack"></form>
+        </div>
+      </section>
+
+      <div class="publish-bar" id="publish-bar" hidden>
+        <div class="container">
+          <span id="dirty-label"></span>
+          <div class="publish-actions">
+            <button class="btn btn-ghost btn-sm" type="button" id="discard">Discard</button>
+            <button class="btn btn-primary" type="button" id="publish">Publish</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <dialog class="modal" id="item-dialog">
+      <form method="dialog" id="item-form" class="item-form"></form>
+    </dialog>
+
+    <script type="module" src="assets/js/admin.js"></script>
+  </body>
+</html>

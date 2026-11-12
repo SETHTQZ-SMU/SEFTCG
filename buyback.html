@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Buyback · SEFTCG</title>
+    <meta name="description" content="Sell your trading cards to SEFTCG: buyback rates, what we're buying and how it works.">
+    <meta name="theme-color" content="#030912">
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/styles.css">
+  </head>
+  <body>
+    <main>
+      <div class="page-head container">
+        <p class="eyebrow">Buyback</p>
+        <h1>Sell your cards to SEFTCG.</h1>
+        <p class="lead" id="intro"></p>
+      </div>
+
+      <section class="container" aria-labelledby="rates-title" style="padding-bottom:80px">
+        <h2 id="rates-title" class="sr-only">Buyback rates</h2>
+        <div class="rate-grid" id="rates"></div>
+      </section>
+
+      <section class="container" aria-labelledby="wanted-title" style="padding-bottom:80px" id="wanted-section">
+        <div class="reveal">
+          <div class="row-head">
+            <div class="section-heading">
+              <p class="eyebrow">Wanted</p>
+              <h2 id="wanted-title">Currently buying.</h2>
+              <p class="lead">Fixed offers for cards we're short on. Near Mint unless stated.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="wanted-table">
+              <thead>
+                <tr><th>Card</th><th>Set</th><th class="offer">Our offer</th></tr>
+              </thead>
+              <tbody id="wanted"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="container" aria-labelledby="how-title" style="padding-bottom:80px">
+        <div class="split reveal">
+          <div class="section-heading">
+            <p class="eyebrow">How it works</p>
+            <h2 id="how-title">Quote to cash in three steps.</h2>
+          </div>
+          <ul class="points" id="steps"></ul>
+        </div>
+      </section>
+
+      <section class="container" aria-labelledby="terms-title" style="padding-bottom:80px">
+        <div class="panel reveal">
+          <h2 id="terms-title" style="font-size:1.3rem;margin-bottom:16px">Good to know</h2>
+          <ul class="terms" id="terms"></ul>
+        </div>
+      </section>
+
+      <section class="container" aria-labelledby="sell-title" style="padding-bottom:96px" id="sell">
+        <div class="closing reveal">
+          <h2 id="sell-title">Get a quote.</h2>
+          <p>Send us clear photos (front and back) and a list of what you have. We usually reply within a day.</p>
+          <div class="hero-actions contact-links" id="contact"></div>
+          <p style="margin-top:20px"><button class="btn btn-ghost btn-sm" type="button" id="copy-template">Copy a quote request template</button></p>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="assets/js/buyback.js"></script>
+  </body>
+</html>

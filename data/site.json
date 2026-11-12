@@ -1,0 +1,17 @@
+{
+  "brand": "SEFTCG",
+  "currency": "SGD",
+  "location": "Singapore",
+  "contact": {
+    "whatsapp": "",
+    "telegram": "",
+    "instagram": "",
+    "carousell": "",
+    "email": ""
+  },
+  "repo": {
+    "owner": "SETHTQZ-SMU",
+    "name": "seftcg",
+    "branch": "main"
+  }
+}

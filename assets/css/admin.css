@@ -1,0 +1,440 @@
+/* The inventory manager. Builds on styles.css. */
+
+.admin main {
+  padding-bottom: 120px;
+}
+
+.admin-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.conn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  flex-wrap: wrap;
+}
+
+.connect-grid {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 860px) {
+  .connect-grid {
+    grid-template-columns: 3fr 2fr;
+  }
+}
+
+.connect-form,
+.stack {
+  display: grid;
+  gap: 16px;
+}
+
+.connect-form h2 {
+  font-size: 1.4rem;
+}
+
+.help h3 {
+  font-size: 1.05rem;
+}
+
+.help ol {
+  margin: 12px 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+}
+
+.help a {
+  color: var(--aqua);
+}
+
+.help p {
+  font-size: 0.88rem;
+}
+
+.form-grid {
+  display: grid;
+  gap: 14px;
+}
+
+@media (min-width: 560px) {
+  .form-grid.two {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .form-grid.three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.tabs {
+  margin-bottom: 24px;
+}
+
+/* ----- Inventory list ----- */
+
+.inv-list {
+  display: grid;
+  gap: 8px;
+}
+
+.inv-row {
+  display: grid;
+  grid-template-columns: 24px 52px minmax(0, 1fr) 110px 76px 130px auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  transition: border-color 0.15s;
+}
+
+.inv-row:hover {
+  border-color: color-mix(in srgb, var(--aqua) 35%, transparent);
+}
+
+.inv-row.is-new {
+  border-color: color-mix(in srgb, var(--aqua) 55%, transparent);
+}
+
+.inv-row input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--tide);
+  margin: 0;
+}
+
+.inv-thumb {
+  position: relative;
+  width: 52px;
+  aspect-ratio: 5 / 7;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface-raised);
+}
+
+.inv-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.inv-thumb .placeholder-art span {
+  display: none;
+}
+
+.inv-name {
+  min-width: 0;
+}
+
+.inv-name strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inv-name small {
+  display: block;
+  color: var(--ink-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inv-row .input,
+.inv-row .select {
+  padding: 7px 10px;
+  font-size: 0.88rem;
+}
+
+.inv-row .select {
+  padding-right: 30px;
+  background-position: right 10px center;
+}
+
+.price-input {
+  position: relative;
+}
+
+.price-input::before {
+  content: 'S$';
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+
+.price-input .input {
+  padding-left: 30px;
+}
+
+.row-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.mini-label {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .inv-row {
+    grid-template-columns: 22px 52px minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: 8px;
+    column-gap: 10px;
+    align-items: end;
+  }
+
+  .inv-row > :nth-child(1) {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: start;
+    margin-top: 4px;
+  }
+
+  .inv-row > :nth-child(2) {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: start;
+  }
+
+  .inv-row > :nth-child(3) {
+    grid-column: 3 / span 2;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .inv-row > :nth-child(4) {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .inv-row > :nth-child(5) {
+    grid-column: 4;
+    grid-row: 2;
+  }
+
+  .inv-row > :nth-child(6) {
+    grid-column: 3;
+    grid-row: 3;
+  }
+
+  .inv-row > :nth-child(7) {
+    grid-column: 4;
+    grid-row: 3;
+    justify-self: end;
+  }
+
+  .inv-row label {
+    min-width: 0;
+  }
+
+  .mini-label {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--ink-faint);
+    margin-bottom: 2px;
+  }
+}
+
+.admin .toast-region {
+  bottom: 84px;
+}
+
+.bulk {
+  position: sticky;
+  top: calc(var(--header-h) + 8px);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--aqua) 40%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-raised) 92%, transparent);
+  backdrop-filter: blur(8px);
+  font-size: 0.88rem;
+}
+
+.bulk span {
+  margin-right: auto;
+}
+
+/* ----- Item dialog ----- */
+
+.item-form {
+  display: grid;
+  gap: 0;
+}
+
+@media (min-width: 760px) {
+  .item-form {
+    grid-template-columns: 260px 1fr;
+  }
+}
+
+.photo-side {
+  padding: 24px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+@media (min-width: 760px) {
+  .photo-side {
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+}
+
+.dropzone {
+  position: relative;
+  aspect-ratio: 5 / 7;
+  max-width: 220px;
+  width: 100%;
+  margin-inline: auto;
+  border: 1.5px dashed var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--ink-faint);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  background: var(--surface);
+}
+
+.dropzone:hover,
+.dropzone.is-over {
+  border-color: var(--aqua);
+  background: color-mix(in srgb, var(--aqua) 6%, var(--surface));
+}
+
+.dropzone img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dropzone svg {
+  width: 28px;
+  height: 28px;
+  margin: 0 auto 8px;
+  color: var(--aqua);
+}
+
+.form-side {
+  padding: 24px;
+  display: grid;
+  gap: 14px;
+}
+
+.form-side h2 {
+  font-size: 1.4rem;
+  padding-right: 40px;
+}
+
+/* ----- Repeating rows (buyback editor) ----- */
+
+.repeat {
+  display: grid;
+  gap: 10px;
+}
+
+.repeat-row {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.repeat-row .form-grid {
+  gap: 10px;
+}
+
+.section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.section-title h2 {
+  font-size: 1.25rem;
+}
+
+/* ----- Publish bar ----- */
+
+.publish-bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 40;
+  border-top: 1px solid color-mix(in srgb, var(--aqua) 30%, transparent);
+  background: color-mix(in srgb, var(--surface-raised) 92%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.publish-bar .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 12px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.publish-bar #dirty-label {
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.publish-bar #dirty-label::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warning);
+  box-shadow: 0 0 10px var(--warning);
+}
+
+.publish-actions {
+  display: flex;
+  gap: 8px;
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cards for sale · SEFTCG</title>
+    <meta name="description" content="Singles, graded slabs and sealed product for sale from SEFTCG.">
+    <meta name="theme-color" content="#030912">
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/styles.css">
+  </head>
+  <body>
+    <main>
+      <div class="page-head container">
+        <p class="eyebrow">The tank</p>
+        <h1>Cards for sale.</h1>
+        <p class="lead">Tap a card for photos, details and a ready-to-send message.</p>
+      </div>
+
+      <section class="container" style="padding-bottom:96px" aria-label="Listings">
+        <div class="toolbar">
+          <div class="toolbar-row">
+            <label class="search-input">
+              <span class="sr-only">Search cards</span>
+              <span data-icon="search"></span>
+              <input class="input" id="q" type="search" placeholder="Search by name, set or number" autocomplete="off">
+            </label>
+            <label>
+              <span class="sr-only">Sort by</span>
+              <select class="select" id="sort">
+                <option value="new">Newest first</option>
+                <option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option>
+                <option value="name">Name A–Z</option>
+              </select>
+            </label>
+          </div>
+          <div class="toolbar-row">
+            <div class="segmented" role="group" aria-label="Type" id="category"></div>
+            <label>
+              <span class="sr-only">Set</span>
+              <select class="select" id="set"><option value="">All sets</option></select>
+            </label>
+            <label class="toggle"><input type="checkbox" id="show-sold"> Show sold</label>
+            <span class="result-count" id="count" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="card-grid" id="grid"></div>
+      </section>
+    </main>
+
+    <script type="module" src="assets/js/shop.js"></script>
+  </body>
+</html>
