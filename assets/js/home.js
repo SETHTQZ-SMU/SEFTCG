@@ -33,13 +33,14 @@ const newest = (a, b) => String(b.added).localeCompare(String(a.added))
 const priciest = (a, b) => (Number(b.price) || 0) - (Number(a.price) || 0)
 
 const available = items.filter((i) => i.status === 'available')
-const live = items.filter((i) => i.status !== 'sold')
+// Reserved cards are spoken for, so only available ones are shown.
+const live = available
 const sold = items.filter((i) => i.status === 'sold')
 const withPhoto = (list) => list.filter((i) => i.image)
 
 /* ----- Hero: a fan of the best slabs in the tank ----- */
 
-const showcase = [...withPhoto(available).sort(priciest), ...withPhoto(live.filter((i) => i.status === 'reserved')).sort(priciest)].slice(0, 3)
+const showcase = withPhoto(available).sort(priciest).slice(0, 3)
 const slabs = document.getElementById('hero-slabs')
 slabs.innerHTML = showcase
   .map(
@@ -116,8 +117,7 @@ if (grail) {
 
 /* ----- Just listed: what you can buy first, then newest ----- */
 
-const rank = { available: 0, reserved: 1 }
-const fresh = [...live].sort((a, b) => rank[a.status] - rank[b.status] || newest(a, b)).slice(0, 8)
+const fresh = [...live].sort(newest).slice(0, 8)
 const grid = document.getElementById('fresh-grid')
 grid.innerHTML = fresh.length
   ? fresh.map((i) => cardTile(i, currency)).join('')

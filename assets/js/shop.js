@@ -52,6 +52,8 @@ el.set.value = state.set
 el.showSold.checked = state.showSold
 
 function matches(item) {
+  // Reserved cards are spoken for, so they are never shown.
+  if (item.status === 'reserved') return false
   if (!state.showSold && item.status === 'sold') return false
   if (state.category && item.category !== state.category) return false
   if (state.set && item.language !== state.set) return false
@@ -139,6 +141,6 @@ render()
 
 // Open a listing straight from a shared link: shop.html#card-id
 if (location.hash) {
-  const item = items.find((i) => i.id === decodeURIComponent(location.hash.slice(1)))
+  const item = items.find((i) => i.id === decodeURIComponent(location.hash.slice(1)) && i.status !== 'reserved')
   if (item) openDetail(item, site)
 }
