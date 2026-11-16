@@ -1,6 +1,8 @@
+import { setupFx } from './fx.js'
 import { DATA, contactButtons, copyText, escapeHtml, formatPrice, loadJson, renderFooter, renderHeader, setupReveal } from './common.js'
 
 renderHeader('buyback')
+setupFx()
 
 const [buyback, site] = await Promise.all([loadJson(DATA.buyback).catch(() => ({})), loadJson(DATA.site).catch(() => ({}))])
 renderFooter(site)

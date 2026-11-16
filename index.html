@@ -4,13 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>SEFTCG · Cards for sale and buyback</title>
-    <meta name="description" content="SEFTCG buys and sells trading cards: singles, graded slabs and sealed product, plus fair buyback offers.">
+    <meta name="description" content="SEFTCG buys and sells PSA 10 Pokémon slabs and sealed product in Singapore, with buyback of up to 95%.">
     <meta name="theme-color" content="#030912">
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="assets/css/fx.css">
   </head>
   <body>
     <main>
@@ -18,24 +19,37 @@
         <div class="hero-stage">
           <canvas aria-hidden="true"></canvas>
           <div class="hero-fade" aria-hidden="true"></div>
-          <div class="hero-copy">
-            <p class="eyebrow">Trading cards · Bought &amp; sold</p>
-            <h1 id="hero-title">Dive in for your next <em>big pull.</em></h1>
-            <p class="lead">
-              Singles, graded slabs and sealed product, fresh from the binder. Clearing out your collection?
-              We'll make you a fair offer.
-            </p>
-            <div class="hero-actions">
-              <a class="btn btn-primary" href="shop.html">Browse cards</a>
-              <a class="btn btn-secondary" href="buyback.html">Sell your cards</a>
+          <div class="hero-inner">
+            <div class="hero-copy">
+              <p class="eyebrow">PSA 10 slabs · Sealed · Buyback</p>
+              <h1 id="hero-title">Dive in for your next <em>grail.</em></h1>
+              <p class="lead">
+                Gem mint slabs and sealed product, straight from the tank. Clearing out your collection?
+                We'll make you a fair offer.
+              </p>
+              <div class="hero-actions">
+                <a class="btn btn-primary" href="shop.html">Browse cards</a>
+                <a class="btn btn-secondary" href="buyback.html">Sell your cards</a>
+              </div>
             </div>
-            <div class="hero-stats" id="hero-stats" aria-live="polite"></div>
+            <div class="hero-slabs" id="hero-slabs"></div>
           </div>
           <p class="scroll-cue" aria-hidden="true">Scroll to dive</p>
         </div>
       </section>
 
-      <section class="section container" aria-labelledby="fresh-title">
+      <section class="container" aria-label="SEFTCG in numbers" style="padding-top:24px">
+        <div class="stats-band reveal" id="stats"></div>
+      </section>
+
+      <section class="section container" aria-labelledby="grail-title" id="grail-section" hidden>
+        <div class="reveal">
+          <h2 id="grail-title" class="sr-only">Grail of the tank</h2>
+          <div class="spotlight" id="grail"></div>
+        </div>
+      </section>
+
+      <section class="section container" aria-labelledby="fresh-title" style="padding-top:0">
         <div class="reveal">
           <div class="row-head">
             <div class="section-heading">
@@ -45,19 +59,29 @@
             <a class="btn btn-secondary" href="shop.html">See everything</a>
           </div>
           <div class="card-grid" id="fresh-grid">
-            <div class="skeleton" style="aspect-ratio:5/8"></div>
-            <div class="skeleton" style="aspect-ratio:5/8"></div>
-            <div class="skeleton" style="aspect-ratio:5/8"></div>
-            <div class="skeleton" style="aspect-ratio:5/8"></div>
+            <div class="skeleton" style="aspect-ratio:5/9"></div>
+            <div class="skeleton" style="aspect-ratio:5/9"></div>
+            <div class="skeleton" style="aspect-ratio:5/9"></div>
+            <div class="skeleton" style="aspect-ratio:5/9"></div>
           </div>
         </div>
+      </section>
+
+      <section aria-labelledby="sold-title" id="sold-section" style="padding-bottom:96px" hidden>
+        <div class="container reveal">
+          <div class="section-heading" style="margin-bottom:28px">
+            <p class="eyebrow">Gone to new homes</p>
+            <h2 id="sold-title">Recently sold.</h2>
+          </div>
+        </div>
+        <div class="marquee reveal"><div class="marquee-track" id="sold-track"></div></div>
       </section>
 
       <section class="section container" aria-labelledby="buy-title" style="padding-top:0">
         <div class="split reveal">
           <div class="section-heading">
             <p class="eyebrow">Buying from us</p>
-            <h2 id="buy-title">Every card, photographed and graded honestly.</h2>
+            <h2 id="buy-title">Every slab, photographed as it is.</h2>
             <p class="lead">What you see is the card you get. Prices are in Singapore dollars.</p>
           </div>
           <ul class="points">
@@ -65,21 +89,21 @@
               <span class="point-num">1</span>
               <div>
                 <h3>Find your card</h3>
-                <p>Search by name or set, or narrow down to graded slabs and sealed product.</p>
+                <p>Search by name or number, or narrow down to graded slabs and sealed product.</p>
               </div>
             </li>
             <li class="panel panel-hover point">
               <span class="point-num">2</span>
               <div>
                 <h3>Message us</h3>
-                <p>Every listing has a ready-made message, so you only need to hit send.</p>
+                <p>Every listing links straight to its Carousell chat, so you only need to hit send.</p>
               </div>
             </li>
             <li class="panel panel-hover point">
               <span class="point-num">3</span>
               <div>
-                <h3>Meet up or ship</h3>
-                <p>We'll hold the card for you while we sort out a meet-up or tracked delivery.</p>
+                <h3>Meet up or mail</h3>
+                <p>Meet at Woodleigh MRT, or have it mailed to you.</p>
               </div>
             </li>
           </ul>
@@ -90,8 +114,8 @@
         <div class="split reveal">
           <div class="section-heading">
             <p class="eyebrow">Selling to us</p>
-            <h2 id="sell-title">Turn your binder into cash.</h2>
-            <p class="lead" id="sell-lead">Bulk, hits, slabs or sealed: we buy it all.</p>
+            <h2 id="sell-title">Turn your slabs into cash.</h2>
+            <p class="lead" id="sell-lead"></p>
             <a class="btn btn-secondary" href="buyback.html" style="margin-top:24px">See buyback rates</a>
           </div>
           <ul class="points" id="sell-steps"></ul>

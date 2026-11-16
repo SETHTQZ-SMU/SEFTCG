@@ -1,71 +1,41 @@
 {
-  "intro": "Bulk, hits, slabs or sealed: we buy it all, and pay on the spot. Take cash, or get a bonus when you trade towards cards in the tank.",
-  "headlineRate": "Up to 80%",
+  "intro": "We buy PSA 10 slabs and sealed product, and pay up to 95% back on your cards. Message us for a quote.",
+  "headlineRate": "Up to 95%",
   "rates": [
     {
-      "title": "Hits & chase cards",
-      "rate": "Up to 80%",
-      "description": "Of current market price for Near Mint alt arts, special illustration rares and other chase cards."
-    },
-    {
       "title": "Graded slabs",
-      "rate": "Up to 85%",
-      "description": "PSA, BGS and CGC slabs. Higher for PSA 10s of popular cards."
+      "rate": "Up to 95%",
+      "description": "PSA 10 slabs are what we buy most. Message us with what you have for a quote."
     },
     {
       "title": "Sealed product",
-      "rate": "Up to 75%",
-      "description": "Booster boxes, ETBs and collection boxes, factory sealed and undamaged."
+      "rate": "Up to 95%",
+      "description": "Booster boxes and other sealed product. Message us for a quote."
     },
     {
-      "title": "Bulk",
-      "rate": "From S$1 per 100",
-      "description": "Commons and uncommons. Holos, reverse holos and V/ex cards paid separately."
-    },
-    {
-      "title": "Trade-in bonus",
-      "rate": "+10%",
-      "description": "Extra value when you take store credit towards any card in the tank instead of cash."
+      "title": "Trades",
+      "rate": "75–90%",
+      "description": "Open to trades in our favour, at 75–90% of your card's value towards anything in the tank."
     }
   ],
-  "wanted": [
-    {
-      "name": "Umbreon VMAX (alt art)",
-      "set": "Evolving Skies",
-      "offer": 900,
-      "note": "Near Mint, raw"
-    },
-    {
-      "name": "Charizard ex SIR",
-      "set": "151",
-      "offer": 95,
-      "note": ""
-    },
-    {
-      "name": "Giratina V (alt art)",
-      "set": "Lost Origin",
-      "offer": 320,
-      "note": ""
-    }
-  ],
+  "wanted": [],
   "steps": [
     {
       "title": "Send photos",
       "body": "Message us clear photos of the fronts and backs, plus a list of what you have."
     },
     {
-      "title": "Get an offer",
-      "body": "We check current market prices and reply with a quote, usually within a day."
+      "title": "Get a quote",
+      "body": "We check current market prices and reply with an offer."
     },
     {
-      "title": "Meet and get paid",
-      "body": "Meet up for a quick condition check, then get paid by PayNow or cash on the spot."
+      "title": "Meet up and get paid",
+      "body": "Meet at Woodleigh MRT (NE11) for a quick check of the cards, then get paid on the spot."
     }
   ],
   "terms": [
     "Offers are based on current market prices and can change with the market.",
     "Final offers are confirmed after we've checked the cards in person.",
-    "We don't buy counterfeits, altered cards or proxies.",
-    "Sellers under 18 need a parent or guardian present."
+    "Meet-ups are at Woodleigh MRT (NE11). Mailing is available for S$3.50."
   ]
 }

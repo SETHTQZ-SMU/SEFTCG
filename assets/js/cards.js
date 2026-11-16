@@ -11,9 +11,11 @@ import {
   statusLabel,
 } from './common.js'
 
-function media(item, className = '') {
-  if (item.image) {
-    return `<img class="${className}" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async">`
+/** Photo for a listing. `small` picks the thumbnail when there is one. */
+export function photo(item, { small = false, eager = false } = {}) {
+  const src = (small && item.thumb) || item.image
+  if (src) {
+    return `<img src="${escapeHtml(src)}" alt="${escapeHtml(item.name)}" ${eager ? '' : 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer">`
   }
   return `<div class="placeholder-art" aria-hidden="true"><span>Photo soon</span></div>`
 }
@@ -31,10 +33,12 @@ export function cardTile(item, currency) {
     item.featured && !sold ? '<span class="badge badge-hot">Hot</span>' : '',
   ].join('')
   return `
-    <button type="button" class="tcg-card${sold ? ' is-sold' : ''}" data-id="${escapeHtml(item.id)}">
+    <button type="button" class="tcg-card tilt is-${escapeHtml(item.status)}" data-id="${escapeHtml(item.id)}">
       <div class="tcg-card-media">
-        ${media(item)}
+        ${photo(item)}
+        <span class="holo-layer" aria-hidden="true"></span>
         <div class="badges">${badges}</div>
+        ${sold ? '<span class="stamp" aria-hidden="true">Sold</span>' : ''}
       </div>
       <div class="tcg-card-body">
         <h3>${escapeHtml(item.name)}</h3>
@@ -48,7 +52,7 @@ export function cardTile(item, currency) {
 }
 
 function enquiryMessage(item, currency) {
-  const bits = [item.name, setLine(item), item.grade || conditionLabel(item.condition)].filter(Boolean)
+  const bits = [item.name, setLine(item), item.name.includes(item.grade) ? '' : item.grade || conditionLabel(item.condition)].filter(Boolean)
   return `Hi SEFTCG! I'm interested in ${bits.join(', ')} (${plainPrice(item.price, currency)}). Is it still available?`
 }
 
@@ -64,7 +68,13 @@ export function openDetail(item, site) {
     document.body.append(dialog)
   }
   const message = enquiryMessage(item, currency)
-  const buttons = contactButtons(site?.contact, message)
+  const hasListing = Boolean(item.url)
+  // When the card has its own Carousell listing, that link replaces the generic profile button.
+  const contact = { ...site?.contact, ...(hasListing ? { carousell: '' } : {}) }
+  const buttons = contactButtons(contact, message, !hasListing)
+  const listingButton = hasListing
+    ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">${ICONS.chat}${item.status === 'sold' ? 'View on Carousell' : 'Chat on Carousell'}</a>`
+    : ''
   const specs = [
     ['Set', item.set],
     ['Number', item.number],
@@ -78,7 +88,7 @@ export function openDetail(item, site) {
   dialog.innerHTML = `
     <button class="btn btn-icon modal-close" type="button" aria-label="Close">${ICONS.close}</button>
     <div class="detail">
-      <div class="detail-media">${media(item)}</div>
+      <div class="detail-media">${photo(item, { eager: true })}</div>
       <div class="detail-body">
         <div>
           <span class="status status-${escapeHtml(item.status)}">${statusLabel(item.status)}</span>
@@ -91,10 +101,12 @@ export function openDetail(item, site) {
           ${
             item.status === 'sold'
               ? '<p class="faint">This one has found a new home. Ask us about similar cards.</p>'
-              : '<p class="field-label">Interested? Message us:</p>'
+              : item.status === 'reserved'
+                ? '<p class="faint">Reserved for another buyer. Message us to join the queue.</p>'
+                : '<p class="field-label">Interested? Message us:</p>'
           }
           <div class="btn-row">
-            ${buttons || '<span class="faint">Contact details are on their way.</span>'}
+            ${listingButton}${buttons}
             <button class="btn btn-ghost btn-sm" type="button" data-copy>${ICONS.copy}Copy message</button>
           </div>
         </div>

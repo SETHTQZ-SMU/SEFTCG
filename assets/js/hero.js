@@ -62,7 +62,7 @@ function drawBubble(ctx, b, alpha) {
 
 export function startHero(section) {
   const canvas = section.querySelector('canvas')
-  const copy = section.querySelector('.hero-copy')
+  const copy = section.querySelector('.hero-inner')
   const cue = section.querySelector('.scroll-cue')
   const ctx = canvas.getContext('2d')
   const still = prefersReducedMotion()

@@ -14,6 +14,7 @@ export const CSV_COLUMNS = [
   'status',
   'featured',
   'image',
+  'url',
   'notes',
   'added',
 ]
@@ -38,6 +39,8 @@ const ALIASES = {
   stock: 'qty',
   hot: 'featured',
   photo: 'image',
+  link: 'url',
+  carousell: 'url',
   note: 'notes',
   description: 'notes',
   date: 'added',

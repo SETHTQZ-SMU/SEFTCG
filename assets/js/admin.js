@@ -203,9 +203,9 @@ function imageSrc(path) {
 }
 
 function thumb(item) {
-  const src = imageSrc(item.image)
+  const src = item.thumb || imageSrc(item.image)
   return src
-    ? `<img src="${escapeHtml(src)}" alt="" loading="lazy">`
+    ? `<img src="${escapeHtml(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
     : '<div class="placeholder-art" aria-hidden="true"><span></span></div>'
 }
 
@@ -381,7 +381,7 @@ function openItem(item, isNew = false) {
     <div class="photo-side">
       <label class="dropzone" id="drop">
         <input type="file" accept="image/*" id="photo" hidden>
-        ${src ? `<img src="${escapeHtml(src)}" alt="">` : ''}
+        ${src ? `<img src="${escapeHtml(src)}" alt="" referrerpolicy="no-referrer">` : ''}
         <div>${ICONS.upload}<div>Add a photo</div><div class="faint" style="font-size:.75rem;margin-top:4px">Tap to take or choose one,<br>or drop it here</div></div>
       </label>
       <button class="btn btn-ghost btn-sm" type="button" id="remove-photo" ${src ? '' : 'hidden'}>Remove photo</button>
@@ -406,6 +406,7 @@ function openItem(item, isNew = false) {
         <label class="field"><span>Quantity</span><input class="input" name="qty" type="number" min="0" step="1" inputmode="numeric" value="${escapeHtml(item.qty ?? 1)}"></label>
         <label class="field"><span>Status</span><select class="select" name="status">${STATUSES.map((s) => `<option value="${s.code}"${s.code === item.status ? ' selected' : ''}>${s.label}</option>`).join('')}</select></label>
       </div>
+      <label class="field"><span>Carousell link</span><input class="input" name="url" type="url" value="${escapeHtml(item.url ?? '')}" placeholder="https://www.carousell.sg/p/…"></label>
       <label class="field"><span>Notes</span><textarea class="textarea" name="notes" placeholder="Anything a buyer should know">${escapeHtml(item.notes)}</textarea></label>
       <div class="form-grid two">
         <label class="field"><span>Date listed</span><input class="input" name="added" type="date" value="${escapeHtml(item.added || today())}"></label>
@@ -514,6 +515,7 @@ dialog.addEventListener('close', () => {
     status: f.status.value,
     featured: f.featured.checked,
     notes: f.notes.value.trim(),
+    url: f.url.value.trim(),
     added: f.added.value || today(),
   }
   if (!updated.name) return
@@ -523,12 +525,14 @@ dialog.addEventListener('close', () => {
   if (pendingImage === null) {
     forgetImage(item.image)
     updated.image = ''
+    updated.thumb = ''
   } else if (pendingImage) {
     forgetImage(item.image)
     const path = `images/cards/${updated.id}-${Date.now().toString(36)}.${pendingImage.ext}`
     state.images.set(path, pendingImage)
     state.previews.set(path, pendingImage.dataUrl)
     updated.image = path
+    updated.thumb = ''
   }
 
   if (isNew) items().unshift(updated)

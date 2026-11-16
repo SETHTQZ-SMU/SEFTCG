@@ -1,11 +1,13 @@
 import { cardTile, openDetail } from './cards.js'
 import { CATEGORIES, DATA, ICONS, escapeHtml, loadJson, renderFooter, renderHeader } from './common.js'
+import { setupFx } from './fx.js'
 
 renderHeader('shop')
+setupFx()
 document.querySelectorAll('[data-icon]').forEach((el) => (el.outerHTML = ICONS[el.dataset.icon]))
 
 const grid = document.getElementById('grid')
-grid.innerHTML = Array.from({ length: 8 }, () => '<div class="skeleton" style="aspect-ratio:5/8"></div>').join('')
+grid.innerHTML = Array.from({ length: 8 }, () => '<div class="skeleton" style="aspect-ratio:5/9"></div>').join('')
 
 const [inventory, site] = await Promise.all([
   loadJson(DATA.inventory).catch(() => ({ items: [] })),
@@ -21,7 +23,7 @@ const params = new URLSearchParams(location.search)
 const state = {
   q: params.get('q') ?? '',
   category: params.get('type') ?? '',
-  set: params.get('set') ?? '',
+  set: params.get('lang') ?? '',
   sort: params.get('sort') ?? 'new',
   showSold: params.get('sold') === '1',
 }
@@ -35,8 +37,9 @@ const el = {
   count: document.getElementById('count'),
 }
 
-const sets = [...new Set(items.map((i) => i.set).filter(Boolean))].sort()
-el.set.insertAdjacentHTML('beforeend', sets.map((s) => `<option>${escapeHtml(s)}</option>`).join(''))
+const LANGUAGE_NAMES = { EN: 'English', JP: 'Japanese', CN: 'Chinese', KR: 'Korean' }
+const sets = [...new Set(items.map((i) => i.language).filter(Boolean))].sort()
+el.set.insertAdjacentHTML('beforeend', sets.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(LANGUAGE_NAMES[s] ?? s)}</option>`).join(''))
 
 const categoryOptions = [['', 'All'], ...CATEGORIES.map((c) => [c, c === 'Single' ? 'Singles' : c])]
 el.category.innerHTML = categoryOptions
@@ -51,7 +54,7 @@ el.showSold.checked = state.showSold
 function matches(item) {
   if (!state.showSold && item.status === 'sold') return false
   if (state.category && item.category !== state.category) return false
-  if (state.set && item.set !== state.set) return false
+  if (state.set && item.language !== state.set) return false
   if (state.q) {
     const hay = [item.name, item.set, item.number, item.grade, item.language, item.notes].join(' ').toLowerCase()
     return state.q
@@ -73,7 +76,7 @@ function render() {
   for (const b of el.category.querySelectorAll('button')) {
     b.setAttribute('aria-pressed', String(b.dataset.value === state.category))
   }
-  const sold = (i) => (i.status === 'sold' ? 1 : 0)
+  const sold = (i) => ({ available: 0, reserved: 1 })[i.status] ?? 2
   const list = items.filter(matches).sort((a, b) => sold(a) - sold(b) || SORTS[state.sort](a, b))
   el.count.textContent = `${list.length} ${list.length === 1 ? 'card' : 'cards'}`
   grid.innerHTML = list.length
@@ -93,7 +96,7 @@ function render() {
   const p = new URLSearchParams()
   if (state.q) p.set('q', state.q)
   if (state.category) p.set('type', state.category)
-  if (state.set) p.set('set', state.set)
+  if (state.set) p.set('lang', state.set)
   if (state.sort !== 'new') p.set('sort', state.sort)
   if (state.showSold) p.set('sold', '1')
   history.replaceState(null, '', p.size ? `?${p}` : location.pathname)

@@ -57,3 +57,7 @@ python3 -m http.server 8000
 ```
 
 then open <http://localhost:8000>.
+
+## Carousell listings
+
+The inventory was imported from the [@seftcg Carousell profile](https://www.carousell.sg/u/seftcg/). Imported cards have ids starting `cs-`, keep a `url` back to their Carousell listing, and show the photo straight from Carousell (`image` is the full photo, `thumb` the small one). Carousell has no public feed, so the site does not update itself: change a card's status in the back office, or re-run the import.

@@ -1,17 +1,22 @@
 {
   "brand": "SEFTCG",
   "currency": "SGD",
-  "location": "Singapore",
+  "location": "Woodleigh, Singapore",
   "contact": {
     "whatsapp": "",
     "telegram": "",
     "instagram": "",
-    "carousell": "",
+    "carousell": "seftcg",
     "email": ""
   },
   "repo": {
     "owner": "SETHTQZ-SMU",
     "name": "SEFTCG",
     "branch": "main"
+  },
+  "stats": {
+    "rating": "5.0",
+    "reviews": 72,
+    "since": 2023
   }
 }

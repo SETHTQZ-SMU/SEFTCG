@@ -1,0 +1,525 @@
+/* Showpiece layer: ambient bubbles, holographic tilt, the slab fan in the hero, the stats band,
+   the grail spotlight and the recently-sold reel. Loaded after styles.css. */
+
+/* ---------- Ambient background ---------- */
+
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 0%, color-mix(in srgb, var(--tide) 16%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 90% 30%, color-mix(in srgb, var(--deep) 16%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 40% 100%, color-mix(in srgb, var(--aqua) 8%, transparent), transparent 70%);
+}
+
+.ambient span {
+  position: absolute;
+  bottom: -60px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--foam) 40%, transparent);
+  background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--foam) 30%, transparent), transparent 60%);
+  animation: rise linear infinite;
+}
+
+@keyframes rise {
+  to {
+    transform: translate(var(--drift, 0), -115vh);
+  }
+}
+
+/* ---------- Tilt + holographic sheen ---------- */
+
+.tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s, box-shadow 0.3s;
+  will-change: transform;
+}
+
+.tilt.is-tilting {
+  transition: transform 0.08s linear, border-color 0.2s, box-shadow 0.3s;
+}
+
+.holo-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+  mix-blend-mode: color-dodge;
+  background:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.5), transparent 42%),
+    linear-gradient(
+      115deg,
+      transparent 22%,
+      rgba(79, 214, 255, 0.5) 36%,
+      rgba(150, 120, 255, 0.42) 47%,
+      rgba(255, 190, 120, 0.36) 57%,
+      rgba(120, 255, 210, 0.3) 66%,
+      transparent 80%
+    );
+  background-size: 100% 100%, 260% 260%;
+  background-position: center, var(--mx, 50%) var(--my, 50%);
+}
+
+.tilt.is-tilting .holo-layer {
+  opacity: 0.75;
+}
+
+/* ---------- Listing tiles ---------- */
+
+.tcg-card-media {
+  aspect-ratio: 5 / 8;
+}
+
+.tcg-card:hover {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  box-shadow:
+    0 24px 50px -22px color-mix(in srgb, var(--tide) 85%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--aqua) 35%, transparent);
+}
+
+.tcg-card.is-sold {
+  opacity: 1;
+}
+
+.tcg-card.is-sold img {
+  filter: grayscale(0.7) brightness(0.6);
+}
+
+.tcg-card.is-reserved img {
+  filter: brightness(0.82);
+}
+
+.stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  translate: -50% -50%;
+  rotate: -14deg;
+  padding: 4px 16px;
+  border: 2px solid currentColor;
+  border-radius: 8px;
+  color: var(--foam);
+  font: 700 1.05rem var(--font-display);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--abyss) 55%, transparent);
+  backdrop-filter: blur(3px);
+}
+
+.card-grid .tcg-card {
+  animation: card-in 0.5s both cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card-grid .tcg-card:nth-child(2) { animation-delay: 40ms; }
+.card-grid .tcg-card:nth-child(3) { animation-delay: 80ms; }
+.card-grid .tcg-card:nth-child(4) { animation-delay: 120ms; }
+.card-grid .tcg-card:nth-child(5) { animation-delay: 160ms; }
+.card-grid .tcg-card:nth-child(6) { animation-delay: 200ms; }
+.card-grid .tcg-card:nth-child(7) { animation-delay: 240ms; }
+.card-grid .tcg-card:nth-child(8) { animation-delay: 280ms; }
+.card-grid .tcg-card:nth-child(n + 9) { animation-delay: 320ms; }
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+
+.detail-media {
+  aspect-ratio: 3 / 5;
+  max-height: 80dvh;
+}
+
+@media (max-width: 719px) {
+  .detail-media {
+    aspect-ratio: auto;
+    height: 52dvh;
+  }
+}
+
+/* Gradient shine sweeping across primary buttons */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 24px -6px color-mix(in srgb, var(--aqua) 70%, transparent);
+}
+
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.65) 50%, transparent 65%);
+  translate: -120% 0;
+  transition: translate 0.6s ease;
+}
+
+.btn-primary:hover::after {
+  translate: 120% 0;
+}
+
+/* ---------- Hero with the slab fan ---------- */
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding: calc(var(--header-h) + 20px) 16px 56px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+}
+
+.hero-inner .hero-copy {
+  padding: 0;
+  margin: 0 auto;
+}
+
+.hero-inner .hero-copy h1 {
+  font-size: clamp(2.3rem, 9vw, 4.6rem);
+}
+
+.hero-slabs {
+  position: relative;
+  min-height: 0;
+  perspective: 1400px;
+}
+
+.slab-float {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: min(100%, 560px);
+  aspect-ratio: 3 / 5;
+  translate: calc(-50% + var(--x, 0%) + var(--px, 0px) * var(--depth, 1)) calc(-50% + var(--y, 0%) + var(--py, 0px) * var(--depth, 1));
+  rotate: var(--r, 0deg);
+  scale: var(--s, 1);
+  z-index: var(--z, 1);
+  animation: bob 6s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+  transition: translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-14px) rotate(1.2deg);
+  }
+}
+
+.slab {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface-raised);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--foam) 28%, transparent),
+    0 30px 70px -20px rgba(0, 0, 0, 0.85),
+    0 0 70px -10px color-mix(in srgb, var(--tide) 75%, transparent);
+}
+
+.slab img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.slab-tag {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  z-index: 2;
+  translate: -50% 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--aqua) 45%, transparent);
+  background: color-mix(in srgb, var(--abyss) 72%, transparent);
+  backdrop-filter: blur(8px);
+  font: 600 0.8rem var(--font-display);
+  white-space: nowrap;
+}
+
+.slab-float:nth-child(1) { --x: 0%; --y: 0%; --r: 0deg; --s: 1; --z: 3; --depth: 1.6; }
+.slab-float:nth-child(2) { --x: -72%; --y: 5%; --r: -11deg; --s: 0.82; --z: 2; --depth: 1; --delay: -2s; }
+.slab-float:nth-child(3) { --x: 72%; --y: 5%; --r: 11deg; --s: 0.82; --z: 2; --depth: 1; --delay: -4s; }
+.slab-float:nth-child(4) { --x: -132%; --y: 12%; --r: -20deg; --s: 0.66; --z: 1; --depth: 0.5; --delay: -1s; }
+.slab-float:nth-child(5) { --x: 132%; --y: 12%; --r: 20deg; --s: 0.66; --z: 1; --depth: 0.5; --delay: -3s; }
+
+@media (max-width: 959px) {
+  .slab-float:nth-child(n + 4) {
+    display: none;
+  }
+
+  .hero-inner .hero-copy p.lead {
+    margin-top: 12px;
+  }
+
+  .hero-inner .hero-actions {
+    margin-top: 18px;
+  }
+}
+
+@media (min-width: 960px) {
+  .hero-inner {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+    align-items: center;
+    gap: 24px;
+    padding-inline: 24px;
+    padding-bottom: 72px;
+  }
+
+  .hero-inner .hero-copy {
+    text-align: left;
+    align-items: flex-start;
+    margin: 0;
+  }
+
+  .hero-inner .hero-copy::before {
+    inset: -40px -80px;
+    background: radial-gradient(ellipse at 30% 50%, var(--abyss) 10%, transparent 70%);
+  }
+
+  .hero-inner .hero-actions {
+    justify-content: flex-start;
+  }
+
+  .hero-slabs {
+    height: min(60vh, 520px);
+  }
+
+  .slab-float {
+    left: 56%;
+  }
+
+  .slab-float:nth-child(2) { --x: -58%; --s: 0.8; }
+  .slab-float:nth-child(3) { --x: 58%; --s: 0.8; }
+  .slab-float:nth-child(n + 4) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slab-float,
+  .card-grid .tcg-card,
+  .marquee-track {
+    animation: none !important;
+  }
+}
+
+/* ---------- Stats band ---------- */
+
+.stats-band {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--line);
+}
+
+@media (min-width: 720px) {
+  .stats-band {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.stats-band > div {
+  padding: 28px 16px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--tide) 22%, transparent), transparent 70%),
+    var(--surface);
+}
+
+.stats-band strong {
+  display: block;
+  font: 600 clamp(2rem, 5vw, 3rem) / 1 var(--font-display);
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, var(--foam), var(--aqua) 55%, var(--tide));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-band > div > span {
+  display: block;
+  margin-top: 8px;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}
+
+/* ---------- Grail spotlight ---------- */
+
+.spotlight {
+  position: relative;
+  display: grid;
+  gap: 32px;
+  align-items: center;
+  padding: 32px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: linear-gradient(140deg, var(--surface-raised), var(--surface) 60%);
+}
+
+.spotlight::before {
+  content: '';
+  position: absolute;
+  inset: -40% 40% -40% -20%;
+  background: conic-gradient(from 0deg, transparent, color-mix(in srgb, var(--aqua) 30%, transparent), transparent 30%, color-mix(in srgb, var(--deep) 45%, transparent), transparent 60%);
+  filter: blur(60px);
+  animation: swirl 18s linear infinite;
+}
+
+@keyframes swirl {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.spotlight > * {
+  position: relative;
+}
+
+.spotlight-media {
+  justify-self: center;
+  width: min(100%, 300px);
+  aspect-ratio: 3 / 5;
+}
+
+.spotlight-body h3 {
+  margin-top: 12px;
+  font-size: clamp(1.6rem, 4vw, 2.5rem);
+}
+
+.spotlight-price {
+  margin-top: 16px;
+  font: 600 clamp(2.4rem, 7vw, 4rem) / 1 var(--font-display);
+  background: linear-gradient(90deg, var(--foam), var(--aqua) 50%, var(--tide));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.spotlight-price small {
+  font-size: 0.45em;
+  margin-right: 6px;
+}
+
+.spotlight-body .badges {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.spotlight-body .hero-actions {
+  justify-content: flex-start;
+}
+
+@media (min-width: 760px) {
+  .spotlight {
+    grid-template-columns: 300px 1fr;
+    gap: 56px;
+    padding: 48px 56px;
+  }
+}
+
+/* ---------- Recently sold reel ---------- */
+
+.marquee {
+  overflow: hidden;
+  padding-block: 8px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+  animation: marquee var(--duration, 70s) linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(calc(-50% - 8px));
+  }
+}
+
+.sold-chip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 250px;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.sold-chip:hover {
+  border-color: color-mix(in srgb, var(--aqua) 50%, transparent);
+}
+
+.sold-chip .thumb {
+  position: relative;
+  flex: none;
+  width: 48px;
+  aspect-ratio: 3 / 5;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface-raised);
+}
+
+.sold-chip .thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sold-chip .thumb .placeholder-art span {
+  display: none;
+}
+
+.sold-chip strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.sold-chip small {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-faint);
+  font-size: 0.78rem;
+}
+
+.sold-chip small b {
+  color: var(--aqua);
+  font-family: var(--font-display);
+}
