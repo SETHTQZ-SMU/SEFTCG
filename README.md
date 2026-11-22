@@ -61,3 +61,27 @@ then open <http://localhost:8000>.
 ## Carousell listings
 
 The inventory was imported from the [@seftcg Carousell profile](https://www.carousell.sg/u/seftcg/). Imported cards have ids starting `cs-`, keep a `url` back to their Carousell listing, and show the photo straight from Carousell (`image` is the full photo, `thumb` the small one). Carousell has no public feed, so the site does not update itself: change a card's status in the back office, or re-run the import.
+
+## Buyback requests
+
+The quote form on the Buyback page asks sellers for their Telegram or Instagram username, what they're selling, a list of cards, photos of the cards and their grading certificates, and how they'd like to be paid. Photos are shrunk in the browser before sending.
+
+Requests are **not** stored on this website. They go to a Google Apps Script running in your own Google account (`google/buyback-inbox.gs`), which:
+
+- adds a row to a private Google Sheet, with a **Done** tick box (ticked rows turn grey), an **Open chat** link to the seller's Telegram or Instagram, and a link to their photos
+- saves the photos to a private Google Drive folder, **SEFTCG buyback photos**, one subfolder per request
+- emails you when a request arrives
+
+The website can only send requests in; it can't read them back. Only your Google account can open the Sheet and the photos.
+
+### Setting it up (once)
+
+1. Create a new Google Sheet (sheets.new) and name it, e.g. *SEFTCG Buyback*.
+2. **Extensions → Apps Script.** Delete what's there, paste in all of `google/buyback-inbox.gs`, and save.
+3. Choose **setup** in the function menu and press **Run**. Allow the permissions Google asks for (Sheets, Drive, email). If Google says the app isn't verified, choose *Advanced → Go to … (unsafe)*: it's your own script.
+4. **Deploy → New deployment → Web app.** Set *Execute as* to **Me** and *Who has access* to **Anyone**, then **Deploy** and copy the Web app URL.
+5. In the back office, open **Contact & settings**, paste the URL into **Quote form address**, and press **Publish**.
+
+Until a URL is set, the Buyback page hides the form and shows the chat buttons instead.
+
+If you later edit the script, use **Deploy → Manage deployments → Edit → New version** so the URL stays the same.

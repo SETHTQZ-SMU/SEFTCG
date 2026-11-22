@@ -753,6 +753,11 @@ function renderSettings() {
       </div>
     </div>
     <div class="panel stack">
+      <div class="section-title"><h2>Buyback requests</h2></div>
+      <p class="faint">The Web app URL of your Google Apps Script. Requests from the quote form on the Buyback page go to your private Google Sheet. Leave blank to hide the form.</p>
+      ${textField('Quote form address', 'buybackEndpoint', s, 'type="url" placeholder="https://script.google.com/macros/s/…/exec"')}
+    </div>
+    <div class="panel stack">
       <div class="section-title"><h2>Repo</h2></div>
       <p class="faint">Where this page saves to. You shouldn't need to change these.</p>
       <div class="form-grid three">

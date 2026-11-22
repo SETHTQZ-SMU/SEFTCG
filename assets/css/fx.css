@@ -523,3 +523,410 @@
   color: var(--aqua);
   font-family: var(--font-display);
 }
+
+/* ---------- Buyback quote form ---------- */
+
+.quote {
+  display: grid;
+  gap: 32px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .quote {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 56px;
+  }
+
+  .quote-intro {
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
+  }
+
+  .quote.is-chat-only {
+    grid-template-columns: 1fr;
+    max-width: 640px;
+  }
+}
+
+.quote-intro h2 {
+  margin-top: 12px;
+  font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+}
+
+.quote-intro .lead {
+  margin-top: 16px;
+  color: var(--ink-muted);
+}
+
+.quote-points {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+}
+
+.quote-points li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.quote-points li::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--aqua);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--foam) 60%, transparent), transparent 60%);
+  translate: 0 1px;
+}
+
+.quote-alt {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.quote-alt .contact-links {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.quote-form,
+.quote-done {
+  position: relative;
+  display: grid;
+  gap: 22px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse 80% 50% at 100% 0%, color-mix(in srgb, var(--tide) 14%, transparent), transparent 70%),
+    color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: 0 40px 80px -40px color-mix(in srgb, var(--tide) 45%, transparent);
+}
+
+@media (min-width: 640px) {
+  .quote-form {
+    padding: 32px;
+  }
+}
+
+.q-field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.q-field legend,
+.q-field > span,
+.q-field .field-label {
+  padding: 0;
+  margin-bottom: 2px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.req {
+  color: var(--aqua);
+}
+
+.req[hidden] {
+  display: none;
+}
+
+.hint {
+  margin-top: -6px;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+}
+
+.q-error {
+  font-size: 0.82rem;
+  color: var(--danger);
+}
+
+.q-error:empty {
+  display: none;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice {
+  position: relative;
+  cursor: pointer;
+}
+
+.choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choice span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.choice span::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-faint);
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.choice input[type='checkbox'] + span::before {
+  border-radius: 5px;
+}
+
+.choice input:checked + span {
+  border-color: color-mix(in srgb, var(--aqua) 60%, transparent);
+  background: color-mix(in srgb, var(--aqua) 10%, var(--surface));
+  color: var(--ink);
+}
+
+.choice input:checked + span::before {
+  border-color: var(--aqua);
+  background: var(--aqua) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23030912' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center / 11px no-repeat;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--aqua) 60%, transparent);
+}
+
+.choice input:focus-visible + span {
+  outline: 2px solid var(--aqua);
+  outline-offset: 2px;
+}
+
+.handle-input {
+  position: relative;
+  display: block;
+}
+
+.handle-input .at {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+
+.handle-input .input {
+  padding-left: 32px;
+}
+
+.uploader {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px;
+}
+
+.uploader .thumbs {
+  display: contents;
+}
+
+.thumb {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  display: grid;
+  place-items: center;
+  animation: card-in 0.3s both;
+}
+
+.thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumb-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--abyss) 75%, transparent);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.thumb-remove svg {
+  width: 100%;
+  height: 100%;
+}
+
+.drop {
+  aspect-ratio: 3 / 4;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  padding: 8px;
+  border: 1.5px dashed color-mix(in srgb, var(--aqua) 35%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--aqua) 4%, var(--surface));
+  color: var(--ink-muted);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.drop[hidden] {
+  display: none;
+}
+
+.drop:hover,
+.drop.is-over {
+  border-color: var(--aqua);
+  background: color-mix(in srgb, var(--aqua) 10%, var(--surface));
+}
+
+.drop svg {
+  width: 22px;
+  height: 22px;
+  color: var(--aqua);
+}
+
+.drop strong {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+.drop small {
+  display: none;
+}
+
+.uploader:has(.thumb) .drop {
+  aspect-ratio: 3 / 4;
+}
+
+.uploader:not(:has(.thumb)) {
+  grid-template-columns: 1fr;
+}
+
+.uploader:not(:has(.thumb)) .drop {
+  aspect-ratio: auto;
+  min-height: 110px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+}
+
+.uploader:not(:has(.thumb)) .drop small {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+}
+
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.q-submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding-top: 4px;
+}
+
+.q-submit .btn {
+  padding: 12px 28px;
+  font-size: 0.95rem;
+}
+
+.q-status {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.q-status.is-error {
+  color: var(--danger);
+}
+
+.quote-done {
+  justify-items: center;
+  text-align: center;
+  padding: 48px 24px;
+  gap: 14px;
+}
+
+.quote-done[hidden] {
+  display: none;
+}
+
+.quote-done h3 {
+  font-size: 1.8rem;
+}
+
+.quote-done .muted {
+  max-width: 26rem;
+}
+
+.done-bubble {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 2px solid var(--aqua);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--foam) 45%, transparent), color-mix(in srgb, var(--tide) 20%, transparent) 60%, transparent 75%);
+  box-shadow: 0 0 40px -4px color-mix(in srgb, var(--aqua) 70%, transparent);
+  animation: pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.done-bubble::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e9fcff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 34px no-repeat;
+}
+
+@keyframes pop {
+  from {
+    scale: 0.3;
+    opacity: 0;
+  }
+}

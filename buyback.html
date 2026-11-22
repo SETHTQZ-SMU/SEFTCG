@@ -64,11 +64,97 @@
       </section>
 
       <section class="container" aria-labelledby="sell-title" style="padding-bottom:96px" id="sell">
-        <div class="closing reveal">
-          <h2 id="sell-title">Get a quote.</h2>
-          <p>Send us clear photos (front and back) and a list of what you have. We usually reply within a day.</p>
-          <div class="hero-actions contact-links" id="contact"></div>
-          <p style="margin-top:20px"><button class="btn btn-ghost btn-sm" type="button" id="copy-template">Copy a quote request template</button></p>
+        <div class="quote reveal">
+          <div class="quote-intro">
+            <p class="eyebrow">Get a quote</p>
+            <h2 id="sell-title">Tell us what you're selling.</h2>
+            <p class="lead">Send photos of your cards and their certificates. We'll message you with an offer, usually within a day.</p>
+            <ul class="quote-points">
+              <li>Only SEFTCG sees your photos and details.</li>
+              <li>No obligation: a quote is free, and you decide.</li>
+              <li>Meet at Woodleigh MRT, or mail to us.</li>
+            </ul>
+            <div class="quote-alt">
+              <p class="faint">Prefer to chat?</p>
+              <div class="contact-links" id="contact"></div>
+              <button class="btn btn-ghost btn-sm" type="button" id="copy-template">Copy a quote request template</button>
+            </div>
+          </div>
+
+          <form class="quote-form" id="quote-form" novalidate hidden>
+            <fieldset class="q-field">
+              <legend>How should we reach you? <span class="req">*</span></legend>
+              <div class="choices" role="radiogroup">
+                <label class="choice"><input type="radio" name="via" value="telegram" checked><span>Telegram</span></label>
+                <label class="choice"><input type="radio" name="via" value="instagram"><span>Instagram</span></label>
+              </div>
+              <label class="handle-input">
+                <span class="sr-only" id="handle-label">Telegram username</span>
+                <span class="at" aria-hidden="true">@</span>
+                <input class="input" name="handle" id="handle" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="yourusername" aria-labelledby="handle-label" maxlength="40">
+              </label>
+              <p class="q-error" data-error="handle"></p>
+            </fieldset>
+
+            <fieldset class="q-field">
+              <legend>What are you selling? <span class="req">*</span></legend>
+              <div class="choices">
+                <label class="choice"><input type="checkbox" name="selling" value="Graded slabs" checked><span>Graded slabs</span></label>
+                <label class="choice"><input type="checkbox" name="selling" value="Sealed"><span>Sealed</span></label>
+                <label class="choice"><input type="checkbox" name="selling" value="Raw cards"><span>Raw cards</span></label>
+              </div>
+              <p class="q-error" data-error="selling"></p>
+            </fieldset>
+
+            <label class="q-field field">
+              <span>The cards <span class="req">*</span></span>
+              <textarea class="textarea" name="cards" required maxlength="3000" placeholder="One per line, e.g.&#10;PSA 10 Lugia V 186/195 Silver Tempest&#10;Terastal Festival booster box (sealed)"></textarea>
+              <p class="q-error" data-error="cards"></p>
+            </label>
+
+            <div class="q-field">
+              <p class="field-label">Card photos <span class="req">*</span></p>
+              <p class="hint">Front and back, in good light.</p>
+              <div class="uploader" data-uploader="photos"></div>
+              <p class="q-error" data-error="photos"></p>
+            </div>
+
+            <div class="q-field" id="certs-field">
+              <p class="field-label">Certificates <span class="req" id="certs-req">*</span></p>
+              <p class="hint">The slab label up close, or a screenshot of the PSA / BGS / CGC cert lookup.</p>
+              <div class="uploader" data-uploader="certs"></div>
+              <p class="q-error" data-error="certs"></p>
+            </div>
+
+            <fieldset class="q-field">
+              <legend>How would you like to be paid?</legend>
+              <div class="choices" role="radiogroup">
+                <label class="choice"><input type="radio" name="payment" value="Cash / PayNow" checked><span>Cash / PayNow</span></label>
+                <label class="choice"><input type="radio" name="payment" value="Trade"><span>Trade for cards</span></label>
+                <label class="choice"><input type="radio" name="payment" value="Open to both"><span>Open to both</span></label>
+              </div>
+            </fieldset>
+
+            <label class="q-field field">
+              <span>Anything else? <span class="faint">(optional)</span></span>
+              <textarea class="textarea" name="notes" maxlength="1500" placeholder="Asking price, flaws, when you're free to meet…" style="min-height:72px"></textarea>
+            </label>
+
+            <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+
+            <div class="q-submit">
+              <button class="btn btn-primary" type="submit" id="quote-submit">Send for a quote</button>
+              <p class="q-status" id="quote-status" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+
+          <div class="quote-done panel" id="quote-done" hidden tabindex="-1">
+            <div class="done-bubble" aria-hidden="true"></div>
+            <h3>Request sent!</h3>
+            <p class="muted">Thanks! We'll message you on <strong id="done-via"></strong> with an offer, usually within a day.</p>
+            <p class="faint" style="font-size:.85rem">Reference: <span id="done-ref"></span></p>
+            <button class="btn btn-secondary" type="button" id="quote-again">Send another</button>
+          </div>
         </div>
       </section>
     </main>

@@ -1,4 +1,5 @@
 import { setupFx } from './fx.js'
+import { setupQuoteForm } from './quote.js'
 import { DATA, contactButtons, copyText, escapeHtml, formatPrice, loadJson, renderFooter, renderHeader, setupReveal } from './common.js'
 
 renderHeader('buyback')
@@ -61,9 +62,11 @@ Graded / sealed items:
 Cash or trade credit:
 Photos attached: front and back`
 
-const buttons = contactButtons(site.contact, template)
-document.getElementById('contact').innerHTML =
-  buttons.replaceAll('btn-sm', '') || '<p class="faint">Contact details are on their way.</p>'
+const hasForm = setupQuoteForm(site.buybackEndpoint)
+const buttons = contactButtons(site.contact, template, !hasForm)
+document.getElementById('contact').innerHTML = buttons || '<p class="faint">Contact details are on their way.</p>'
 document.getElementById('copy-template').addEventListener('click', () => copyText(template))
+// Until the form is connected, the chat buttons are the way to get a quote.
+if (!hasForm) document.querySelector('.quote').classList.add('is-chat-only')
 
 setupReveal()
