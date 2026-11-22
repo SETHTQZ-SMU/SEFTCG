@@ -18,5 +18,6 @@
     "rating": "5.0",
     "reviews": 72,
     "since": 2023
-  }
+  },
+  "buybackEndpoint": "https://script.google.com/macros/s/AKfycbyil9gG4r4Ma4cUdaDLUwz8S6vcI1eWnUKS4K_Wky4EcrU7nbnhKfjOJUoWavwfom-LSw/exec"
 }
