@@ -8,7 +8,7 @@ const LIMITS = { photos: 10, certs: 8 }
 const MAX_SIDE = 1600
 
 /** Shrinks a photo to at most 1600px on its longest side and re-encodes it as JPEG. */
-async function shrink(file) {
+export async function shrink(file) {
   let source
   try {
     source = await createImageBitmap(file, { imageOrientation: 'from-image' })
@@ -28,7 +28,7 @@ async function shrink(file) {
   return { type: 'image/jpeg', data: dataUrl.slice(dataUrl.indexOf(',') + 1), preview: dataUrl }
 }
 
-function makeUploader(el, key, onChange) {
+export function makeUploader(el, key, onChange) {
   const files = []
   el.innerHTML = `
     <div class="thumbs"></div>
@@ -114,6 +114,14 @@ function makeUploader(el, key, onChange) {
   }
 }
 
+/** People often paste a link or include the @; keep just the username. */
+export const cleanHandle = (v) =>
+  String(v)
+    .trim()
+    .replace(/^https?:\/\/(www\.)?(t\.me|telegram\.me|instagram\.com)\//i, '')
+    .replace(/[/?#].*$/, '')
+    .replace(/^@/, '')
+
 export function setupQuoteForm(endpoint) {
   const form = document.getElementById('quote-form')
   const done = document.getElementById('quote-done')
@@ -173,14 +181,6 @@ export function setupQuoteForm(endpoint) {
   })
   syncVia()
   syncCerts()
-
-  // People often paste a link or include the @; keep just the username.
-  const cleanHandle = (v) =>
-    String(v)
-      .trim()
-      .replace(/^https?:\/\/(www\.)?(t\.me|telegram\.me|instagram\.com)\//i, '')
-      .replace(/[/?#].*$/, '')
-      .replace(/^@/, '')
 
   function validate() {
     let first = null

@@ -1,7 +1,8 @@
 /**
  * SEFTCG buyback inbox.
  *
- * Receives quote requests from the website's Buyback form. Each request becomes a row in this
+ * Receives quote requests from the website's Buyback form, and consignment requests from the
+ * Consign form (these go to their own "Consignments" tab). Each request becomes a row in this
  * Google Sheet, with a "Done" tick box, and its photos are saved to a private Google Drive folder.
  * You get an email each time one arrives. The Sheet and the folder are private to your Google
  * account: the website can add requests, but it can never read them back.
@@ -19,6 +20,9 @@ const EMAIL_ME = true // set to false to stop the email for each new request
 
 const MAX_PHOTOS = 18
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
+
+const CONSIGN_SHEET = 'Consignments'
+const CONSIGN_HEADERS = ['Done', 'Received', 'Via', 'Handle', 'Reply', 'Cards', 'Total minimum (S$)', 'Notes', 'Photos', 'Ref']
 
 const HEADERS = ['Done', 'Received', 'Via', 'Handle', 'Reply', 'Selling', 'Cards', 'Payment', 'Notes', 'Photos', 'Ref']
 
@@ -60,6 +64,8 @@ function setup() {
     sheet.setConditionalFormatRules([rule])
   }
 
+  consignSheet(ss)
+
   if (!props.getProperty('FOLDER_ID') || !folderExists(props.getProperty('FOLDER_ID'))) {
     const folder = DriveApp.createFolder(FOLDER_NAME)
     props.setProperty('FOLDER_ID', folder.getId())
@@ -90,6 +96,8 @@ function doPost(e) {
 
     // Bots fill in the hidden "website" field; quietly accept and drop them.
     if (data.website) return reply({ ok: true, ref: 'OK' })
+
+    if (data.kind === 'consignment') return handleConsignment(data)
 
     const via = data.via === 'instagram' ? 'Instagram' : data.via === 'telegram' ? 'Telegram' : ''
     const handle = String(data.handle || '').trim().replace(/^@/, '')
@@ -150,6 +158,89 @@ function doPost(e) {
   }
 }
 
+/** The Consignments tab, created on first use. Safe to call any time. */
+function consignSheet(ss) {
+  let sheet = ss.getSheetByName(CONSIGN_SHEET)
+  if (sheet) return sheet
+  sheet = ss.insertSheet(CONSIGN_SHEET)
+  sheet.appendRow(CONSIGN_HEADERS)
+  sheet.getRange(1, 1, 1, CONSIGN_HEADERS.length).setFontWeight('bold').setBackground('#0a1526').setFontColor('#e9fcff')
+  sheet.setFrozenRows(1)
+  ;[56, 130, 80, 140, 90, 360, 110, 260, 90, 120].forEach((w, i) => sheet.setColumnWidth(i + 1, w))
+  sheet.getRange('A:A').setHorizontalAlignment('center')
+  sheet.getRange('F:F').setWrap(true)
+  sheet.getRange('H:H').setWrap(true)
+  sheet.getRange('B:B').setNumberFormat('d mmm yyyy, h:mm am/pm')
+  sheet.getRange('A2:J').setVerticalAlignment('top')
+  sheet.setConditionalFormatRules([
+    SpreadsheetApp.newConditionalFormatRule()
+      .whenFormulaSatisfied('=$A2=TRUE')
+      .setBackground('#eeeeee')
+      .setFontColor('#9e9e9e')
+      .setRanges([sheet.getRange('A2:J')])
+      .build(),
+  ])
+  return sheet
+}
+
+/** A consignment request from the website's Consign form. */
+function handleConsignment(data) {
+  const via = data.via === 'instagram' ? 'Instagram' : data.via === 'telegram' ? 'Telegram' : ''
+  const handle = String(data.handle || '').trim().replace(/^@/, '')
+  if (!via) return reply({ ok: false, error: 'Choose Telegram or Instagram.' })
+  if (!/^[A-Za-z0-9._]{3,32}$/.test(handle)) return reply({ ok: false, error: 'That username does not look right.' })
+
+  const items = (Array.isArray(data.items) ? data.items : [])
+    .slice(0, 10)
+    .map((i) => ({ name: text(i && i.name, 120), cert: text(i && i.cert, 30), min: Number(i && i.min) }))
+    .filter((i) => i.name && i.min > 0 && i.min < 10000000)
+  if (!items.length) return reply({ ok: false, error: 'Add at least one card with a minimum payout.' })
+
+  const photos = Array.isArray(data.photos) ? data.photos : []
+  const certs = Array.isArray(data.certs) ? data.certs : []
+  if (!photos.length) return reply({ ok: false, error: 'Add at least one photo of your cards.' })
+  if (!certs.length) return reply({ ok: false, error: 'Add a photo of the certificate or slab label.' })
+  if (photos.length + certs.length > MAX_PHOTOS) return reply({ ok: false, error: 'Too many photos. Send up to ' + MAX_PHOTOS + '.' })
+
+  const lines = items.map((i, n) => (n + 1) + '. ' + i.name + (i.cert ? ' (cert ' + i.cert + ')' : '') + ', min S$' + i.min.toLocaleString('en-SG'))
+  const total = items.reduce((sum, i) => sum + i.min, 0)
+  const cardsText = lines.join('\n')
+  const notes = text(data.notes, 1500)
+
+  const props = PropertiesService.getScriptProperties()
+  const ss = SpreadsheetApp.openById(props.getProperty('SHEET_ID'))
+  const sheet = consignSheet(ss)
+  const now = new Date()
+  const ref = 'C' + Utilities.formatDate(now, ss.getSpreadsheetTimeZone(), 'yyMMdd-HHmm') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase()
+
+  const root = DriveApp.getFolderById(props.getProperty('FOLDER_ID'))
+  const folder = root.createFolder(ref + ' @' + handle + ' (consign)')
+  const saved = savePhotos(folder, photos, 'card') + savePhotos(folder, certs, 'certificate')
+  if (!saved) {
+    folder.setTrashed(true)
+    return reply({ ok: false, error: "We couldn't read your photos. Try again with JPEG or PNG photos." })
+  }
+
+  const chat = via === 'Telegram' ? 'https://t.me/' + handle : 'https://ig.me/m/' + handle
+
+  const lock = LockService.getScriptLock()
+  lock.waitLock(20000)
+  try {
+    const row = sheet.getLastRow() + 1
+    sheet.getRange(row, 1, 1, CONSIGN_HEADERS.length).setValues([[false, now, via, '@' + handle, '', cardsText, total, notes, '', ref]])
+    sheet.getRange(row, 1).insertCheckboxes()
+    sheet.getRange(row, 5).setFormula('=HYPERLINK("' + chat + '","Open chat")')
+    sheet.getRange(row, 9).setFormula('=HYPERLINK("' + folder.getUrl() + '","' + saved + ' photos")')
+  } finally {
+    lock.releaseLock()
+  }
+
+  if (EMAIL_ME) {
+    notify({ ref, via, handle, chat, selling: 'Consignment', cards: cardsText, payment: 'Minimum total S$' + total.toLocaleString('en-SG'), notes, saved, folder, ss, kind: 'consignment' })
+  }
+  return reply({ ok: true, ref })
+}
+
 /** Plain text only, trimmed and capped. setValues stores it as text, never as a formula. */
 function text(value, max) {
   let s = String(value == null ? '' : value).trim().slice(0, max)
@@ -180,9 +271,9 @@ function notify(r) {
     const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     MailApp.sendEmail({
       to: Session.getEffectiveUser().getEmail(),
-      subject: 'New buyback request from @' + r.handle + ' (' + r.via + ')',
+      subject: (r.kind === 'consignment' ? 'New consignment request from @' : 'New buyback request from @') + r.handle + ' (' + r.via + ')',
       htmlBody:
-        '<p><b>@' + esc(r.handle) + '</b> on ' + r.via + ' wants a quote.</p>' +
+        '<p><b>@' + esc(r.handle) + '</b> on ' + r.via + (r.kind === 'consignment' ? ' wants to consign.' : ' wants a quote.') + '</p>' +
         '<p><b>Selling:</b> ' + esc(r.selling || '—') + '<br><b>Payment:</b> ' + esc(r.payment || '—') + '</p>' +
         '<p style="white-space:pre-wrap"><b>Cards:</b>\n' + esc(r.cards) + '</p>' +
         (r.notes ? '<p style="white-space:pre-wrap"><b>Notes:</b>\n' + esc(r.notes) + '</p>' : '') +

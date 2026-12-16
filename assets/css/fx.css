@@ -930,3 +930,31 @@
     opacity: 0;
   }
 }
+
+/* ----- Consignment intake: one row per card ----- */
+.consign-items {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.consign-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 96px 36px;
+  gap: 8px;
+  align-items: center;
+}
+.consign-remove {
+  position: static;
+  width: 36px;
+  height: 36px;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+@media (max-width: 560px) {
+  .consign-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px;
+  }
+  .consign-row [data-f='name'] {
+    grid-column: 1 / -1;
+  }
+}

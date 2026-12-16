@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Consign · SEFTCG</title>
+    <meta name="description" content="Consign your graded Pokémon slabs with SEFTCG. We list and sell them for a small commission and pay you within 24 hours of the sale.">
+    <meta name="theme-color" content="#030912">
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="assets/css/fx.css">
+  </head>
+  <body>
+    <main>
+      <div class="page-head container">
+        <p class="eyebrow">Consignment</p>
+        <h1>Let us sell your slabs.</h1>
+        <p class="lead">You set the price you want. We list your cards on our Telegram channel, Carousell and Instagram, and sell them at shows. You pay a small commission only when they sell.</p>
+      </div>
+
+      <section class="container" aria-labelledby="how-title" style="padding-bottom:80px">
+        <div class="split reveal">
+          <div class="section-heading">
+            <p class="eyebrow">How it works</p>
+            <h2 id="how-title">Listed to paid in four steps.</h2>
+          </div>
+          <ul class="points">
+            <li class="panel panel-hover point"><span class="point-num">1</span><div><h3>Send your details</h3><p>Tell us what you have, your minimum payout for each card, and send photos with the certificate.</p></div></li>
+            <li class="panel panel-hover point"><span class="point-num">2</span><div><h3>We confirm the terms</h3><p>We message you with a commission rate between 3% and 8% for each card, based on its price and how fast it should move.</p></div></li>
+            <li class="panel panel-hover point"><span class="point-num">3</span><div><h3>We list and sell</h3><p>Your card goes on our Telegram channel, Carousell and Instagram, and comes along to shows. We vend twice a month.</p></div></li>
+            <li class="panel panel-hover point"><span class="point-num">4</span><div><h3>You get paid</h3><p>Within 24 hours of the buyer's payment clearing, the sale price less commission is sent to you.</p></div></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="container" aria-labelledby="terms-title" style="padding-bottom:80px">
+        <div class="panel reveal">
+          <h2 id="terms-title" style="font-size:1.3rem;margin-bottom:16px">Good to know</h2>
+          <ul class="terms">
+            <li>Commission is 3% to 8% of the sale price, agreed with you before we list.</li>
+            <li>You are paid only after the buyer's payment has cleared, within 24 hours.</li>
+            <li>We check every certificate number before listing, so use the real cert for each card.</li>
+            <li>You can ask us to take a card down before it is sold.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="container" aria-labelledby="sell-title" style="padding-bottom:96px" id="sell">
+        <div class="quote reveal">
+          <div class="quote-intro">
+            <p class="eyebrow">Consign</p>
+            <h2 id="sell-title">Tell us what you're consigning.</h2>
+            <p class="lead">One form for everything you'd like us to sell. We reply within a day with the commission for each card.</p>
+            <ul class="quote-points">
+              <li>Only SEFTCG sees your photos and details.</li>
+              <li>Sending this form commits you to nothing.</li>
+              <li>You choose the lowest price you'd accept.</li>
+            </ul>
+            <div class="quote-alt">
+              <p class="faint">Prefer to chat?</p>
+              <div class="contact-links" id="contact"></div>
+            </div>
+          </div>
+
+          <form class="quote-form" id="consign-form" novalidate hidden>
+            <fieldset class="q-field">
+              <legend>How should we reach you? <span class="req">*</span></legend>
+              <div class="choices" role="radiogroup">
+                <label class="choice"><input type="radio" name="via" value="telegram" checked><span>Telegram</span></label>
+                <label class="choice"><input type="radio" name="via" value="instagram"><span>Instagram</span></label>
+              </div>
+              <label class="handle-input">
+                <span class="sr-only" id="handle-label">Telegram username</span>
+                <span class="at" aria-hidden="true">@</span>
+                <input class="input" name="handle" id="handle" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="yourusername" aria-labelledby="handle-label" maxlength="40">
+              </label>
+              <p class="q-error" data-error="handle"></p>
+            </fieldset>
+
+            <div class="q-field">
+              <p class="field-label">Your cards <span class="req">*</span></p>
+              <p class="hint">One row per card: what it is, its cert number, and the lowest payout you'd accept (S$).</p>
+              <div class="consign-items" id="items"></div>
+              <button class="btn btn-ghost btn-sm" type="button" id="add-item">Add another card</button>
+              <p class="q-error" data-error="items"></p>
+            </div>
+
+            <div class="q-field">
+              <p class="field-label">Card photos <span class="req">*</span></p>
+              <p class="hint">Front and back of each slab, in good light.</p>
+              <div class="uploader" data-uploader="photos"></div>
+              <p class="q-error" data-error="photos"></p>
+            </div>
+
+            <div class="q-field">
+              <p class="field-label">Certificates <span class="req">*</span></p>
+              <p class="hint">The slab label up close, or a screenshot of the PSA / BGS / CGC cert lookup.</p>
+              <div class="uploader" data-uploader="certs"></div>
+              <p class="q-error" data-error="certs"></p>
+            </div>
+
+            <label class="q-field field">
+              <span>Anything else? <span class="faint">(optional)</span></span>
+              <textarea class="textarea" name="notes" maxlength="1500" placeholder="Flaws, how fast you want to sell, when you're free to hand over…" style="min-height:72px"></textarea>
+            </label>
+
+            <div class="q-field">
+              <label class="choice"><input type="checkbox" name="agree"><span>I own these cards and understand commission is 3–8%, agreed before listing.</span></label>
+              <p class="q-error" data-error="agree"></p>
+            </div>
+
+            <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+
+            <div class="q-submit">
+              <button class="btn btn-primary" type="submit" id="consign-submit">Send for review</button>
+              <p class="q-status" id="consign-status" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+
+          <div class="quote-done panel" id="consign-done" hidden tabindex="-1">
+            <div class="done-bubble" aria-hidden="true"></div>
+            <h3>Request sent!</h3>
+            <p class="muted">Thanks! We'll message you on <strong id="done-via"></strong> with the commission for each card, usually within a day.</p>
+            <p class="faint" style="font-size:.85rem">Reference: <span id="done-ref"></span></p>
+            <button class="btn btn-secondary" type="button" id="consign-again">Send another</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="assets/js/consign.js"></script>
+  </body>
+</html>

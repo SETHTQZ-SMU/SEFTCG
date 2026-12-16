@@ -85,6 +85,7 @@ const NAV = [
   { href: 'index.html', label: 'Home', key: 'home' },
   { href: 'shop.html', label: 'Cards for sale', key: 'shop' },
   { href: 'buyback.html', label: 'Buyback', key: 'buyback' },
+  { href: 'consign.html', label: 'Consign', key: 'consign' },
 ]
 
 /** Draws the fixed glass header. `current` is the key of the page being shown. */
