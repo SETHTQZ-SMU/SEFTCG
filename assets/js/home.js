@@ -4,6 +4,7 @@ import {
   contactButtons,
   escapeHtml,
   formatPrice,
+  loadInventory,
   loadJson,
   prefersReducedMotion,
   renderFooter,
@@ -19,11 +20,8 @@ setupFx()
 const hero = document.querySelector('.hero')
 startHero(hero)
 
-const [inventory, buyback, site] = await Promise.all([
-  loadJson(DATA.inventory).catch(() => ({ items: [] })),
-  loadJson(DATA.buyback).catch(() => ({})),
-  loadJson(DATA.site).catch(() => ({})),
-])
+const [buyback, site] = await Promise.all([loadJson(DATA.buyback).catch(() => ({})), loadJson(DATA.site).catch(() => ({}))])
+const inventory = await loadInventory(site)
 renderFooter(site)
 
 const items = inventory.items ?? []

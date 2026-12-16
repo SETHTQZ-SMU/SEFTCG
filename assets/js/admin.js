@@ -61,6 +61,13 @@ function forgetCreds() {
   }
 }
 
+// If the shop reads its stock from the Google Sheet, say so on the Inventory tab.
+loadJson(DATA.site)
+  .then((site) => {
+    if (site.buybackEndpoint) document.getElementById('sheet-note')?.removeAttribute('hidden')
+  })
+  .catch(() => {})
+
 /** Where the repo probably is: data/site.json, else guessed from a github.io address. */
 async function defaultRepo() {
   const site = await loadJson(DATA.site).catch(() => ({}))

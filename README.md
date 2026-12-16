@@ -61,7 +61,7 @@ then open <http://localhost:8000>.
 
 ## Carousell listings
 
-The inventory was imported from the [@seftcg Carousell profile](https://www.carousell.sg/u/seftcg/). Imported cards have ids starting `cs-`, keep a `url` back to their Carousell listing, and show the photo straight from Carousell (`image` is the full photo, `thumb` the small one). Carousell has no public feed, so the site does not update itself: change a card's status in the back office, or re-run the import.
+The inventory was imported from the [@seftcg Carousell profile](https://www.carousell.sg/u/seftcg/). Imported cards have ids starting `cs-`, keep a `url` back to their Carousell listing, and show the photo straight from Carousell (`image` is the full photo, `thumb` the small one). Carousell has no public feed. Stock now lives in the Inventory tab of the Google Sheet (see below), and a weekly job keeps it in step with Carousell.
 
 ## Buyback requests
 
@@ -96,3 +96,15 @@ It uses the **same Google Apps Script and the same Web app URL** as the buyback 
 After updating `google/buyback-inbox.gs`, paste the new script in, run **setup** once (it creates the Consignments tab), then **Deploy → Manage deployments → Edit → New version**. The URL stays the same. Until then the form still sends, but an old script files it on the Requests tab as a buyback.
 
 Owners drop cards off at your collection point, which you share with them once terms are agreed (it isn't on the site). The commission range and payout wording are plain text in `consign.html`; edit them there if your terms change.
+
+## Stock list in Google Sheets
+
+The shop reads its stock from the **Inventory** tab of the same Google Sheet that receives buyback and consignment requests. Edit a row (price, status, featured, notes) and the shop updates within about a minute. `status` is `available`, `reserved` or `sold` (a drop-down). If the Sheet can't be reached, or is empty, the site falls back to `data/inventory.json`, so the shop is never blank.
+
+The Sheet is read through the same Apps Script web app (`buybackEndpoint`), by adding `?inventory=1`. Only the Inventory tab is exposed, as JSON. Nothing else in the Sheet can be read from the website.
+
+### Weekly Carousell sync
+
+`syncCarousell` in `google/buyback-inbox.gs` runs every **Sunday around 11:59 pm Singapore time** (Google runs these triggers within about 15 minutes of the set time). It only does two things: marks a card **sold** when its Carousell listing shows as sold or has been removed, and adds new Carousell listings as **available**. Prices, featured, reserved and notes are never touched. If Carousell can't be read it changes nothing and emails you; it also emails you a summary whenever something changed. You can run it any time from the Apps Script editor (choose `syncCarousell`, press Run).
+
+One-time setup after pasting the script: run `setup`, then `seedInventory` (copies the current stock into the tab), then `installWeeklySync`, then redeploy as a new version.

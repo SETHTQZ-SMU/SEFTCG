@@ -117,6 +117,26 @@ function footerLinks(contact = {}) {
   return out.join('')
 }
 
+/**
+ * The shop's stock list. When the Google Sheet is connected it is the source of truth, so a change
+ * made in the Inventory tab shows within a minute. If the Sheet can't be reached (or comes back
+ * empty) the site falls back to data/inventory.json, so the shop is never blank.
+ */
+export async function loadInventory(site) {
+  const endpoint = site?.buybackEndpoint
+  if (endpoint) {
+    try {
+      const res = await fetch(`${endpoint}${endpoint.includes('?') ? '&' : '?'}inventory=1`, { cache: 'no-store' })
+      const data = await res.json()
+      if (res.ok && Array.isArray(data.items) && data.items.length) return { items: data.items, source: 'sheet' }
+    } catch {
+      /* fall through to the bundled copy */
+    }
+  }
+  const fallback = await loadJson(DATA.inventory).catch(() => ({ items: [] }))
+  return { ...fallback, source: 'file' }
+}
+
 export function renderFooter(site) {
   const footer = document.createElement('footer')
   footer.className = 'site-footer'
