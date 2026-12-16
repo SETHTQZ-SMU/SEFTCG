@@ -3,7 +3,8 @@
  *
  * Receives quote requests from the website's Buyback form, and consignment requests from the
  * Consign form (these go to their own "Consignments" tab). It also keeps the shop's stock list:
- * the "Inventory" tab is what the website shows, and a weekly job syncs it with Carousell. Each request becomes a row in this
+ * the "Inventory" tab is what the website shows, and a weekly job (run from a browser, since Carousell
+ * blocks Google's servers) marks sold cards and adds new Carousell listings. Each request becomes a row in this
  * Google Sheet, with a "Done" tick box, and its photos are saved to a private Google Drive folder.
  * You get an email each time one arrives. The Sheet and the folder are private to your Google
  * account: the website can add requests, but it can never read them back.
@@ -27,7 +28,6 @@ const CONSIGN_HEADERS = ['Done', 'Received', 'Via', 'Handle', 'Reply', 'Cards', 
 
 const INVENTORY_SHEET = 'Inventory'
 const INVENTORY_HEADERS = ['id', 'name', 'set', 'number', 'language', 'category', 'condition', 'grade', 'price', 'qty', 'status', 'featured', 'image', 'thumb', 'url', 'source', 'notes', 'added']
-const CAROUSELL_USER = 'seftcg'
 const SITE_URL = 'https://sethtqz-smu.github.io/SEFTCG/'
 
 const HEADERS = ['Done', 'Received', 'Via', 'Handle', 'Reply', 'Selling', 'Cards', 'Payment', 'Notes', 'Photos', 'Ref']
@@ -122,6 +122,7 @@ function doPost(e) {
     // Bots fill in the hidden "website" field; quietly accept and drop them.
     if (data.website) return reply({ ok: true, ref: 'OK' })
 
+    if (data.kind === 'inventory-sync') return handleInventorySync(data)
     if (data.kind === 'consignment') return handleConsignment(data)
 
     const via = data.via === 'instagram' ? 'Instagram' : data.via === 'telegram' ? 'Telegram' : ''
@@ -353,18 +354,33 @@ function fetchSiteFile(path) {
   return r.getContentText()
 }
 
-/* ----- Weekly Carousell sync ----- */
+/* ----- Carousell sync (sent in from a browser) ----- */
 
-/**
- * Keeps the Inventory tab in step with Carousell. It only ever does two things:
- *   1. marks a card "sold" when its Carousell listing shows as sold or has been removed
- *   2. adds new Carousell listings it hasn't seen as "available"
- * Everything else (prices, featured, notes, reserved) is left exactly as you set it.
- * If Carousell can't be read, it changes nothing and emails you.
+/*
+ * Carousell blocks requests from Google's servers (it answers 403), so this script cannot read
+ * Carousell itself. Instead, a scheduled job reads Carousell in a normal browser and sends the
+ * result here. It may only do two things: mark cards "sold" and add new Carousell listings.
+ * Prices, featured, reserved and notes are never touched. Requests must carry the secret token
+ * made by createSyncToken, which only you can see.
  */
-function syncCarousell() {
+
+/** Run once from the editor: makes (or shows) the secret that the weekly sync uses. */
+function createSyncToken() {
+  const props = PropertiesService.getScriptProperties()
+  let token = props.getProperty('SYNC_TOKEN')
+  if (!token) {
+    token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 16)
+    props.setProperty('SYNC_TOKEN', token)
+  }
+  Logger.log('SYNC_TOKEN=' + token)
+}
+
+function handleInventorySync(data) {
+  const token = PropertiesService.getScriptProperties().getProperty('SYNC_TOKEN')
+  if (!token || String(data.token || '') !== token) return reply({ ok: false, error: 'Not allowed.' })
+
   const lock = LockService.getScriptLock()
-  if (!lock.tryLock(30000)) return
+  lock.waitLock(30000)
   const report = { sold: [], added: [], errors: [] }
   try {
     const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'))
@@ -372,61 +388,56 @@ function syncCarousell() {
     const last = lastDataRow(sheet)
     const rows = last > 1 ? sheet.getRange(2, 1, last - 1, INVENTORY_HEADERS.length).getValues() : []
     const col = (h) => INVENTORY_HEADERS.indexOf(h)
-    const known = {}
-    rows.forEach((r, n) => (known[String(r[col('id')])] = n))
+    const byId = {}
+    rows.forEach((r, n) => (byId[String(r[col('id')])] = n))
 
-    // 1. Is Carousell reachable at all? Read the profile first; if not, stop without changing anything.
-    const profile = fetchPage('https://www.carousell.sg/u/' + CAROUSELL_USER + '/')
-    if (profile.code !== 200 || !/\/p\//.test(profile.text)) {
-      report.errors.push('Could not read the Carousell profile (status ' + profile.code + '). Nothing was changed.')
-      return finishSync(report)
-    }
-
-    // 2. Cards we list as available/reserved: has the listing sold or gone?
-    const started = Date.now()
-    rows.forEach((r, n) => {
-      const id = String(r[col('id')])
-      const status = String(r[col('status')]).toLowerCase()
-      const url = String(r[col('url')])
-      if (status === 'sold' || !url || id.indexOf('cs-') !== 0) return
-      if (Date.now() - started > 4.5 * 60 * 1000) return // stay inside the 6 minute limit
-      const page = fetchPage(url)
-      if (page.code === 404 || page.code === 410) {
-        sheet.getRange(n + 2, col('status') + 1).setValue('sold')
-        report.sold.push(r[col('name')] + ' (listing removed)')
-      } else if (page.code === 200 && isSoldPage(page.text)) {
-        sheet.getRange(n + 2, col('status') + 1).setValue('sold')
-        report.sold.push(r[col('name')])
-      } else if (page.code !== 200) {
-        report.errors.push('Skipped ' + r[col('name')] + ' (status ' + page.code + ')')
-      }
-      Utilities.sleep(400)
+    ;(Array.isArray(data.sold) ? data.sold : []).slice(0, 300).forEach((id) => {
+      const n = byId[String(id)]
+      if (n === undefined) return
+      if (String(rows[n][col('status')]).toLowerCase() === 'sold') return
+      sheet.getRange(n + 2, col('status') + 1).setValue('sold')
+      report.sold.push(rows[n][col('name')])
     })
 
-    // 3. New listings on the profile that aren't in the sheet yet.
-    const links = {}
-    const re = /href="(\/p\/[^"?]*?-(\d{8,12})\/)/g
-    let m
-    while ((m = re.exec(profile.text))) links[m[2]] = m[1]
-    Object.keys(links).forEach((num) => {
-      if (known['cs-' + num] !== undefined) return
-      const url = 'https://www.carousell.sg' + links[num]
-      const page = fetchPage(url)
-      if (page.code !== 200 || isSoldPage(page.text)) return
-      const card = parseListing(page.text, num, url)
-      if (!card) return
+    ;(Array.isArray(data.add) ? data.add : []).slice(0, 40).forEach((c) => {
+      const id = String(c && c.id)
+      if (!/^cs-\d{6,12}$/.test(id) || byId[id] !== undefined) return
+      const price = Number(c.price)
+      if (!(price > 0) || !String(c.name || '').trim()) return
+      const card = {
+        id: id,
+        name: text(c.name, 160),
+        set: '',
+        number: text(c.number, 20),
+        language: /^(JP|EN)$/.test(c.language) ? c.language : '',
+        category: /^(Graded|Sealed|Single)$/.test(c.category) ? c.category : 'Single',
+        condition: '',
+        grade: text(c.grade, 20),
+        price: price,
+        qty: 1,
+        status: 'available',
+        featured: false,
+        image: /^https:\/\/media\.karousell\.com\//.test(c.image) ? c.image : '',
+        thumb: /^https:\/\/media\.karousell\.com\//.test(c.thumb) ? c.thumb : '',
+        url: /^https:\/\/www\.carousell\.sg\/p\//.test(c.url) ? c.url : '',
+        source: 'carousell',
+        notes: '',
+        added: Utilities.formatDate(new Date(), 'Asia/Singapore', 'yyyy-MM-dd'),
+      }
       const target = lastDataRow(sheet) + 1
-      sheet.getRange(target, 1, 1, INVENTORY_HEADERS.length).setValues([INVENTORY_HEADERS.map((h) => (card[h] == null ? '' : card[h]))])
+      sheet.getRange(target, 1, 1, INVENTORY_HEADERS.length).setValues([INVENTORY_HEADERS.map((h) => card[h])])
       sheet.getRange(target, col('featured') + 1).insertCheckboxes().setValue(false)
+      byId[id] = target
       report.added.push(card.name)
-      Utilities.sleep(400)
     })
   } catch (err) {
+    console.error(err)
     report.errors.push(String(err))
   } finally {
     lock.releaseLock()
   }
-  return finishSync(report)
+  finishSync(report)
+  return reply({ ok: !report.errors.length, sold: report.sold.length, added: report.added.length, errors: report.errors })
 }
 
 function finishSync(report) {
@@ -445,85 +456,6 @@ function finishSync(report) {
       console.warn('Email not sent: ' + e)
     }
   }
-  return report
-}
-
-function fetchPage(url) {
-  try {
-    const r = UrlFetchApp.fetch(url, {
-      muteHttpExceptions: true,
-      followRedirects: true,
-      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'Accept-Language': 'en-SG,en;q=0.9' },
-    })
-    return { code: r.getResponseCode(), text: r.getContentText() }
-  } catch (e) {
-    return { code: 0, text: '' }
-  }
-}
-
-function isSoldPage(html) {
-  return /Sold\s*-\s*List similar/i.test(html)
-}
-
-function decodeHtml(s) {
-  return String(s || '')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#x27;|&#39;/g, "'")
-    .replace(/&#(\d+);/g, (x, n) => String.fromCharCode(Number(n)))
-}
-
-function metaContent(html, prop) {
-  const m = html.match(new RegExp('content="([^"]*)"\\s+property="' + prop + '"')) || html.match(new RegExp('property="' + prop + '"[^>]*content="([^"]*)"'))
-  return m ? decodeHtml(m[1]) : ''
-}
-
-/** Turns a Carousell listing page into an Inventory row, or null if it isn't a card for sale. */
-function parseListing(html, num, url) {
-  const title = metaContent(html, 'og:title').replace(/\s+/g, ' ').trim()
-  if (!title || /buyback/i.test(title)) return null
-  const priceText = (metaContent(html, 'og:description').match(/S\$\s?([\d,]+(?:\.\d+)?)/) || [])[1]
-  const price = priceText ? Number(priceText.replace(/,/g, '')) : 0
-  if (!price) return null
-  const gradeMatch = title.match(/\b(PSA|BGS|CGC|ARS)\s?(\d{1,2}(?:\.\d)?)\b/i)
-  const grade = gradeMatch ? gradeMatch[1].toUpperCase() + ' ' + gradeMatch[2] : ''
-  const sealed = /booster|box|sealed|case|etb|bundle|pack/i.test(title)
-  const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
-  const lang = (text.match(/Language\s+(Japanese|English|Chinese|Korean)/) || [])[1]
-  const number = (title.match(/\b\d{1,3}\s?\/\s?\d{1,3}\b/) || [''])[0].replace(/\s/g, '')
-  const image = metaContent(html, 'og:image')
-  const fullName = grade && title.toUpperCase().indexOf(grade) < 0 ? grade + ' ' + title : title
-  return {
-    id: 'cs-' + num,
-    name: fullName,
-    set: '',
-    number: number,
-    language: lang === 'Japanese' ? 'JP' : lang === 'English' ? 'EN' : '',
-    category: grade ? 'Graded' : sealed ? 'Sealed' : 'Single',
-    condition: '',
-    grade: grade,
-    price: price,
-    qty: 1,
-    status: 'available',
-    featured: false,
-    image: image,
-    thumb: image.replace(/\.jpg$/, '_thumbnail.jpg'),
-    url: url,
-    source: 'carousell',
-    notes: '',
-    added: Utilities.formatDate(new Date(), 'Asia/Singapore', 'yyyy-MM-dd'),
-  }
-}
-
-/** Run once from the editor: runs syncCarousell every Sunday around 11:59 pm Singapore time. */
-function installWeeklySync() {
-  ScriptApp.getProjectTriggers()
-    .filter((t) => t.getHandlerFunction() === 'syncCarousell')
-    .forEach((t) => ScriptApp.deleteTrigger(t))
-  ScriptApp.newTrigger('syncCarousell').timeBased().inTimezone('Asia/Singapore').onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(23).nearMinute(59).create()
-  Logger.log('Weekly Carousell sync set for Sundays, about 11:59 pm Singapore time.')
 }
 
 /** Plain text only, trimmed and capped. setValues stores it as text, never as a formula. */
