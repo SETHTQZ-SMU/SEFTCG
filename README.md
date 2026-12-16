@@ -105,6 +105,8 @@ The Sheet is read through the same Apps Script web app (`buybackEndpoint`), by a
 
 ### Weekly Carousell sync
 
-`syncCarousell` in `google/buyback-inbox.gs` runs every **Sunday around 11:59 pm Singapore time** (Google runs these triggers within about 15 minutes of the set time). It only does two things: marks a card **sold** when its Carousell listing shows as sold or has been removed, and adds new Carousell listings as **available**. Prices, featured, reserved and notes are never touched. If Carousell can't be read it changes nothing and emails you; it also emails you a summary whenever something changed. You can run it any time from the Apps Script editor (choose `syncCarousell`, press Run).
+Carousell blocks requests from Google's servers (it answers 403), so the Apps Script cannot read Carousell itself. Instead, a scheduled job reads your Carousell profile in a normal browser every **Sunday at 11:59 pm Singapore time** and sends the result to the script (`kind: "inventory-sync"`, protected by a secret token made by `createSyncToken`). It only ever does two things: marks a card **sold** when its Carousell listing shows as sold or has been removed, and adds new Carousell listings as **available**. Prices, featured, reserved and notes are never touched. You get an email summary whenever something changes.
 
-One-time setup after pasting the script: run `setup`, then `seedInventory` (copies the current stock into the tab), then `installWeeklySync`, then redeploy as a new version.
+That job needs your computer on and Chrome open with the Claude extension at that time. If it misses a week, nothing breaks: the Sheet just keeps its last state, and you can mark cards sold by hand in the Inventory tab.
+
+One-time setup after pasting the script: run `setup`, then `seedInventory` (copies the current stock into the tab), then `createSyncToken`, then redeploy as a new version.
