@@ -1,5 +1,5 @@
 import { cardTile, openDetail } from './cards.js'
-import { CATEGORIES, DATA, ICONS, escapeHtml, loadJson, renderFooter, renderHeader } from './common.js'
+import { CATEGORIES, DATA, ICONS, escapeHtml, loadInventory, loadJson, renderFooter, renderHeader } from './common.js'
 import { setupFx } from './fx.js'
 
 renderHeader('shop')
@@ -9,10 +9,8 @@ document.querySelectorAll('[data-icon]').forEach((el) => (el.outerHTML = ICONS[e
 const grid = document.getElementById('grid')
 grid.innerHTML = Array.from({ length: 8 }, () => '<div class="skeleton" style="aspect-ratio:5/9"></div>').join('')
 
-const [inventory, site] = await Promise.all([
-  loadJson(DATA.inventory).catch(() => ({ items: [] })),
-  loadJson(DATA.site).catch(() => ({})),
-])
+const site = await loadJson(DATA.site).catch(() => ({}))
+const inventory = await loadInventory(site)
 renderFooter(site)
 
 const items = inventory.items ?? []
