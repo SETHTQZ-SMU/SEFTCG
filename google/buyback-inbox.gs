@@ -282,7 +282,6 @@ function inventorySheet(ss) {
   ;[110, 320, 120, 90, 70, 80, 90, 80, 80, 50, 90, 70, 200, 200, 200, 80, 200, 90].forEach((w, i) => sheet.setColumnWidth(i + 1, w))
   sheet.getRange('D:D').setNumberFormat('@') // card numbers like 9/27 must stay text, not become dates
   sheet.getRange('K2:K').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['available', 'reserved', 'sold'], true).build())
-  sheet.getRange('L2:L').insertCheckboxes()
   sheet.setConditionalFormatRules([
     SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=$K2="sold"').setBackground('#eeeeee').setFontColor('#9e9e9e').setRanges([sheet.getRange('A2:R')]).build(),
     SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=$K2="reserved"').setBackground('#fff4d6').setRanges([sheet.getRange('A2:R')]).build(),
@@ -290,11 +289,19 @@ function inventorySheet(ss) {
   return sheet
 }
 
+/** The last row that actually holds a card (column A), ignoring stray formatting below it. */
+function lastDataRow(sheet) {
+  const ids = sheet.getRange(1, 1, Math.max(sheet.getMaxRows(), 1), 1).getValues()
+  for (let i = ids.length - 1; i >= 1; i--) if (String(ids[i][0]).trim()) return i + 1
+  return 1
+}
+
 function readInventory() {
   const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'))
   const sheet = inventorySheet(ss)
-  if (sheet.getLastRow() < 2) return []
-  const values = sheet.getRange(2, 1, sheet.getLastRow() - 1, INVENTORY_HEADERS.length).getValues()
+  const lastRow = lastDataRow(sheet)
+  if (lastRow < 2) return []
+  const values = sheet.getRange(2, 1, lastRow - 1, INVENTORY_HEADERS.length).getValues()
   const tz = ss.getSpreadsheetTimeZone()
   return values
     .filter((r) => String(r[0]).trim() && String(r[1]).trim())
@@ -324,17 +331,18 @@ function clearInventoryCache() {
 function seedInventory() {
   const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'))
   const sheet = inventorySheet(ss)
-  if (sheet.getLastRow() > 1) {
+  if (lastDataRow(sheet) > 1) {
     Logger.log('The Inventory tab already has cards, so nothing was copied.')
     return
   }
+  // Clear any stray tick boxes left below the header by an earlier version.
+  if (sheet.getMaxRows() > 1) sheet.getRange(2, 12, sheet.getMaxRows() - 1, 1).clearContent().clearDataValidations()
   const res = fetchSiteFile('data/inventory.json?x=' + Date.now())
   const items = JSON.parse(res).items || []
   const rows = items.map((i) => INVENTORY_HEADERS.map((h) => (h === 'featured' ? !!i[h] : i[h] == null ? '' : i[h])))
   if (!rows.length) throw new Error('The website has no inventory to copy.')
   sheet.getRange(2, 1, rows.length, INVENTORY_HEADERS.length).setValues(rows)
   sheet.getRange(2, 12, rows.length, 1).insertCheckboxes()
-  sheet.getRange(2, 12, rows.length, 1).setValues(rows.map((r) => [r[11]]))
   clearInventoryCache()
   Logger.log('Copied ' + rows.length + ' cards into the Inventory tab.')
 }
@@ -361,7 +369,7 @@ function syncCarousell() {
   try {
     const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'))
     const sheet = inventorySheet(ss)
-    const last = sheet.getLastRow()
+    const last = lastDataRow(sheet)
     const rows = last > 1 ? sheet.getRange(2, 1, last - 1, INVENTORY_HEADERS.length).getValues() : []
     const col = (h) => INVENTORY_HEADERS.indexOf(h)
     const known = {}
@@ -407,8 +415,9 @@ function syncCarousell() {
       if (page.code !== 200 || isSoldPage(page.text)) return
       const card = parseListing(page.text, num, url)
       if (!card) return
-      sheet.appendRow(INVENTORY_HEADERS.map((h) => (card[h] == null ? '' : card[h])))
-      sheet.getRange(sheet.getLastRow(), col('featured') + 1).insertCheckboxes().setValue(false)
+      const target = lastDataRow(sheet) + 1
+      sheet.getRange(target, 1, 1, INVENTORY_HEADERS.length).setValues([INVENTORY_HEADERS.map((h) => (card[h] == null ? '' : card[h]))])
+      sheet.getRange(target, col('featured') + 1).insertCheckboxes().setValue(false)
       report.added.push(card.name)
       Utilities.sleep(400)
     })
