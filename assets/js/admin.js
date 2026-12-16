@@ -664,7 +664,7 @@ const REPEATS = {
       ${textField('Description', `rates.${n}.description`, r)}`,
   },
   wanted: {
-    title: 'Currently buying',
+    title: 'Buyback list',
     blank: { name: '', set: '', offer: null, note: '' },
     fields: (n, r) => `
       <div class="form-grid three">

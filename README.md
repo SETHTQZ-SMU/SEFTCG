@@ -10,7 +10,7 @@ It is a plain static site (HTML, CSS and JavaScript, no build step), hosted free
 | --- | --- |
 | `index.html` | Home: bubble hero, newest listings, how buying and selling work |
 | `shop.html` | Every listing, with search, filters and a ready-to-send enquiry message |
-| `buyback.html` | Buyback rates, the "currently buying" list, and a quote request |
+| `buyback.html` | Buyback rates, the buyback list, and a quote request |
 | `consign.html` | Consignment: how it works, terms, and an intake form for owners who want SEFTCG to sell their slabs |
 | `admin.html` | The back office for updating inventory, buyback and contact details |
 
@@ -44,7 +44,7 @@ Choose **Work offline instead**. You can edit the same way, and **Download files
 All content lives in `data/`, and can also be edited directly on GitHub:
 
 - `inventory.json`: the listings
-- `buyback.json`: intro, rates, the wanted list, steps and terms
+- `buyback.json`: intro, rates, the buyback list (`wanted`), steps and terms
 - `site.json`: contact handles (WhatsApp, Telegram, Instagram, Carousell, email), location and the repo the back office saves to
 
 The listings and buyback figures that ship with the site are **samples**. Replace them before going live.
@@ -89,10 +89,10 @@ If you later edit the script, use **Deploy → Manage deployments → Edit → N
 
 ## Consignment requests
 
-The form on the Consign page asks for a Telegram or Instagram username, one row per card (name and grade, cert number, lowest payout the owner will accept), photos of the slabs and their certificates, and a tick to confirm ownership and the 3-8% commission.
+The form on the Consign page asks for a Telegram or Instagram username, one row per card (name and grade, cert number, the lowest amount the owner wants to receive before commission, and a suggested sticker price), photos of the slabs and their certificates, and a tick to confirm ownership and the 3-8% commission.
 
-It uses the **same Google Apps Script and the same Web app URL** as the buyback form (`buybackEndpoint`), tagged `kind: "consignment"`. Requests go to a separate **Consignments** tab in the same Sheet (Done tick box, Open chat link, card list, total minimum, photos link, reference starting with `C`), photos go to the same Drive folder in subfolders ending in `(consign)`, and you get an email titled "New consignment request".
+It uses the **same Google Apps Script and the same Web app URL** as the buyback form (`buybackEndpoint`), tagged `kind: "consignment"`. Requests go to a separate **Consignments** tab in the same Sheet (Done tick box, Open chat link, card list, totals for what you pay out and the suggested sticker prices, photos link, reference starting with `C`), photos go to the same Drive folder in subfolders ending in `(consign)`, and you get an email titled "New consignment request".
 
 After updating `google/buyback-inbox.gs`, paste the new script in, run **setup** once (it creates the Consignments tab), then **Deploy → Manage deployments → Edit → New version**. The URL stays the same. Until then the form still sends, but an old script files it on the Requests tab as a buyback.
 
-The commission range and payout wording are plain text in `consign.html`; edit them there if your terms change.
+Owners drop cards off at your collection point, which you share with them once terms are agreed (it isn't on the site). The commission range and payout wording are plain text in `consign.html`; edit them there if your terms change.

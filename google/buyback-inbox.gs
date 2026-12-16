@@ -22,7 +22,7 @@ const MAX_PHOTOS = 18
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 
 const CONSIGN_SHEET = 'Consignments'
-const CONSIGN_HEADERS = ['Done', 'Received', 'Via', 'Handle', 'Reply', 'Cards', 'Total minimum (S$)', 'Notes', 'Photos', 'Ref']
+const CONSIGN_HEADERS = ['Done', 'Received', 'Via', 'Handle', 'Reply', 'Cards', 'Total you pay out (S$)', 'Total sticker (S$)', 'Notes', 'Photos', 'Ref']
 
 const HEADERS = ['Done', 'Received', 'Via', 'Handle', 'Reply', 'Selling', 'Cards', 'Payment', 'Notes', 'Photos', 'Ref']
 
@@ -166,18 +166,18 @@ function consignSheet(ss) {
   sheet.appendRow(CONSIGN_HEADERS)
   sheet.getRange(1, 1, 1, CONSIGN_HEADERS.length).setFontWeight('bold').setBackground('#0a1526').setFontColor('#e9fcff')
   sheet.setFrozenRows(1)
-  ;[56, 130, 80, 140, 90, 360, 110, 260, 90, 120].forEach((w, i) => sheet.setColumnWidth(i + 1, w))
+  ;[56, 130, 80, 140, 90, 360, 110, 110, 260, 90, 120].forEach((w, i) => sheet.setColumnWidth(i + 1, w))
   sheet.getRange('A:A').setHorizontalAlignment('center')
   sheet.getRange('F:F').setWrap(true)
-  sheet.getRange('H:H').setWrap(true)
+  sheet.getRange('I:I').setWrap(true)
   sheet.getRange('B:B').setNumberFormat('d mmm yyyy, h:mm am/pm')
-  sheet.getRange('A2:J').setVerticalAlignment('top')
+  sheet.getRange('A2:K').setVerticalAlignment('top')
   sheet.setConditionalFormatRules([
     SpreadsheetApp.newConditionalFormatRule()
       .whenFormulaSatisfied('=$A2=TRUE')
       .setBackground('#eeeeee')
       .setFontColor('#9e9e9e')
-      .setRanges([sheet.getRange('A2:J')])
+      .setRanges([sheet.getRange('A2:K')])
       .build(),
   ])
   return sheet
@@ -192,9 +192,9 @@ function handleConsignment(data) {
 
   const items = (Array.isArray(data.items) ? data.items : [])
     .slice(0, 10)
-    .map((i) => ({ name: text(i && i.name, 120), cert: text(i && i.cert, 30), min: Number(i && i.min) }))
-    .filter((i) => i.name && i.min > 0 && i.min < 10000000)
-  if (!items.length) return reply({ ok: false, error: 'Add at least one card with a minimum payout.' })
+    .map((i) => ({ name: text(i && i.name, 120), cert: text(i && i.cert, 30), min: Number(i && i.min), sticker: Number(i && i.sticker) }))
+    .filter((i) => i.name && i.min > 0 && i.min < 10000000 && i.sticker >= i.min && i.sticker < 10000000)
+  if (!items.length) return reply({ ok: false, error: 'Add at least one card with the amount you want and a sticker price.' })
 
   const photos = Array.isArray(data.photos) ? data.photos : []
   const certs = Array.isArray(data.certs) ? data.certs : []
@@ -202,8 +202,9 @@ function handleConsignment(data) {
   if (!certs.length) return reply({ ok: false, error: 'Add a photo of the certificate or slab label.' })
   if (photos.length + certs.length > MAX_PHOTOS) return reply({ ok: false, error: 'Too many photos. Send up to ' + MAX_PHOTOS + '.' })
 
-  const lines = items.map((i, n) => (n + 1) + '. ' + i.name + (i.cert ? ' (cert ' + i.cert + ')' : '') + ', min S$' + i.min.toLocaleString('en-SG'))
+  const lines = items.map((i, n) => (n + 1) + '. ' + i.name + (i.cert ? ' (cert ' + i.cert + ')' : '') + ', receive S$' + i.min.toLocaleString('en-SG') + ', sticker S$' + i.sticker.toLocaleString('en-SG'))
   const total = items.reduce((sum, i) => sum + i.min, 0)
+  const totalSticker = items.reduce((sum, i) => sum + i.sticker, 0)
   const cardsText = lines.join('\n')
   const notes = text(data.notes, 1500)
 
@@ -227,16 +228,16 @@ function handleConsignment(data) {
   lock.waitLock(20000)
   try {
     const row = sheet.getLastRow() + 1
-    sheet.getRange(row, 1, 1, CONSIGN_HEADERS.length).setValues([[false, now, via, '@' + handle, '', cardsText, total, notes, '', ref]])
+    sheet.getRange(row, 1, 1, CONSIGN_HEADERS.length).setValues([[false, now, via, '@' + handle, '', cardsText, total, totalSticker, notes, '', ref]])
     sheet.getRange(row, 1).insertCheckboxes()
     sheet.getRange(row, 5).setFormula('=HYPERLINK("' + chat + '","Open chat")')
-    sheet.getRange(row, 9).setFormula('=HYPERLINK("' + folder.getUrl() + '","' + saved + ' photos")')
+    sheet.getRange(row, 10).setFormula('=HYPERLINK("' + folder.getUrl() + '","' + saved + ' photos")')
   } finally {
     lock.releaseLock()
   }
 
   if (EMAIL_ME) {
-    notify({ ref, via, handle, chat, selling: 'Consignment', cards: cardsText, payment: 'Minimum total S$' + total.toLocaleString('en-SG'), notes, saved, folder, ss, kind: 'consignment' })
+    notify({ ref, via, handle, chat, selling: 'Consignment', cards: cardsText, payment: 'Owner receives S$' + total.toLocaleString('en-SG') + ' (before commission); sticker total S$' + totalSticker.toLocaleString('en-SG'), notes, saved, folder, ss, kind: 'consignment' })
   }
   return reply({ ok: true, ref })
 }

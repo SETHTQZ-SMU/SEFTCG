@@ -22,7 +22,7 @@ const addBtn = document.getElementById('add-item')
 
 const template = `Hi SEFTCG! I'd like to consign some slabs.
 
-Cards (name, grade, cert number, lowest payout):
+Cards (name, grade, cert number, lowest amount I want to receive, suggested sticker price):
 1.
 2.
 
@@ -63,7 +63,8 @@ function initForm() {
     row.innerHTML = `
       <input class="input" data-f="name" maxlength="120" placeholder="PSA 10 Lugia V 186/195" aria-label="Card name and grade">
       <input class="input" data-f="cert" maxlength="30" inputmode="numeric" placeholder="Cert no." aria-label="Cert number">
-      <input class="input" data-f="min" maxlength="9" inputmode="decimal" placeholder="Min S$" aria-label="Lowest payout in dollars">
+      <input class="input" data-f="min" maxlength="9" inputmode="decimal" placeholder="You get S$" aria-label="Lowest amount you want to receive, before commission, in dollars">
+      <input class="input" data-f="sticker" maxlength="9" inputmode="decimal" placeholder="Sticker S$" aria-label="Suggested sticker price in dollars">
       <button type="button" class="thumb-remove consign-remove" aria-label="Remove this card">&times;</button>`
     itemsEl.append(row)
     addBtn.hidden = itemsEl.children.length >= MAX_ITEMS
@@ -78,11 +79,13 @@ function initForm() {
     addBtn.hidden = false
   })
 
+  const money = (v) => v.trim().replace(/^S?\$/i, '').replace(/,/g, '')
   const rows = () =>
     [...itemsEl.children].map((r) => ({
       name: r.querySelector('[data-f=name]').value.trim(),
       cert: r.querySelector('[data-f=cert]').value.trim(),
-      min: r.querySelector('[data-f=min]').value.trim().replace(/^S?\$/i, '').replace(/,/g, ''),
+      min: money(r.querySelector('[data-f=min]').value),
+      sticker: money(r.querySelector('[data-f=sticker]').value),
     }))
 
   /* ----- handle ----- */
@@ -120,13 +123,12 @@ function initForm() {
     else if (!/^[A-Za-z0-9._]{3,32}$/.test(h)) fail('handle', 'Usernames only use letters, numbers, dots and underscores.', form.handle)
 
     const list = rows().filter((r) => r.name || r.cert || r.min)
-    const bad = [...itemsEl.children].find((row) => {
-      const r = { name: row.querySelector('[data-f=name]').value.trim(), min: row.querySelector('[data-f=min]').value.trim().replace(/^S?\$/i, '').replace(/,/g, '') }
-      const any = [...row.querySelectorAll('input')].some((i) => i.value.trim())
-      return any && (!r.name || !(Number(r.min) > 0))
+    const bad = rows().findIndex((r, n) => {
+      const any = r.name || r.cert || r.min || r.sticker
+      return any && (!r.name || !(Number(r.min) > 0) || !(Number(r.sticker) > 0) || Number(r.sticker) < Number(r.min))
     })
     if (!list.length) fail('items', 'Add at least one card.', itemsEl.querySelector('input'))
-    else if (bad) fail('items', 'Each card needs a name and a minimum payout above zero.', bad.querySelector('input'))
+    else if (bad >= 0) fail('items', 'Each card needs a name, the amount you want to receive, and a sticker price at or above it.', itemsEl.children[bad].querySelector('input'))
 
     if (!uploaders.photos.ready.length) fail('photos', 'Add at least one photo of your cards.', form.querySelector('[data-uploader=photos] .drop'))
     if (!uploaders.certs.ready.length) fail('certs', 'Add a photo of the certificate or slab label.', form.querySelector('[data-uploader=certs] .drop'))
@@ -150,14 +152,14 @@ function initForm() {
 
     const items = rows()
       .filter((r) => r.name)
-      .map((r) => ({ name: r.name, cert: r.cert, min: Number(r.min) }))
+      .map((r) => ({ name: r.name, cert: r.cert, min: Number(r.min), sticker: Number(r.sticker) }))
     const payload = {
       kind: 'consignment',
       via: via(),
       handle: cleanHandle(form.handle.value),
       items,
       // Older copies of the Apps Script only know "cards", so send a readable version too.
-      cards: items.map((i, n) => `${n + 1}. ${i.name}${i.cert ? ` (cert ${i.cert})` : ''}, min S$${i.min}`).join('\n'),
+      cards: items.map((i, n) => `${n + 1}. ${i.name}${i.cert ? ` (cert ${i.cert})` : ''}, receive S$${i.min}, sticker S$${i.sticker}`).join('\n'),
       selling: ['Consignment'],
       notes: form.notes.value.trim(),
       website: form.website.value,

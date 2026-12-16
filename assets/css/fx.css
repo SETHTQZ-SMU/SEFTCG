@@ -939,7 +939,7 @@
 }
 .consign-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 110px 96px 36px;
+  grid-template-columns: minmax(0, 1fr) 104px 96px 96px 36px;
   gap: 8px;
   align-items: center;
 }
@@ -954,7 +954,12 @@
   .consign-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px;
   }
-  .consign-row [data-f='name'] {
+  .consign-row [data-f='name'],
+  .consign-row [data-f='cert'] {
     grid-column: 1 / -1;
+  }
+  .consign-row .consign-remove {
+    grid-column: 3;
+    grid-row: 3;
   }
 }
