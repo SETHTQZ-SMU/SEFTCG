@@ -63,8 +63,8 @@ function initForm() {
     row.innerHTML = `
       <input class="input" data-f="name" maxlength="120" placeholder="PSA 10 Lugia V 186/195" aria-label="Card name and grade">
       <input class="input" data-f="cert" maxlength="30" inputmode="numeric" placeholder="Cert no." aria-label="Cert number">
-      <input class="input" data-f="min" maxlength="9" inputmode="decimal" placeholder="You get S$" aria-label="Lowest amount you want to receive, before commission, in dollars">
-      <input class="input" data-f="sticker" maxlength="9" inputmode="decimal" placeholder="Sticker S$" aria-label="Suggested sticker price in dollars">
+      <input class="input" data-f="min" maxlength="9" inputmode="decimal" placeholder="You get $" aria-label="Lowest amount you want to receive, before commission, in dollars">
+      <input class="input" data-f="sticker" maxlength="9" inputmode="decimal" placeholder="Sticker $" aria-label="Suggested sticker price in dollars">
       <button type="button" class="thumb-remove consign-remove" aria-label="Remove this card">&times;</button>`
     itemsEl.append(row)
     addBtn.hidden = itemsEl.children.length >= MAX_ITEMS

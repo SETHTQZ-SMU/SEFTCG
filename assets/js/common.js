@@ -108,14 +108,26 @@ export function renderHeader(current) {
   document.body.prepend(header)
 }
 
+function footerLinks(contact = {}) {
+  const strip = (v) => String(v || '').trim().replace(/^@/, '')
+  const out = []
+  if (contact.telegram) out.push(`<a href="https://t.me/${encodeURIComponent(strip(contact.telegram))}" target="_blank" rel="noopener">Telegram</a>`)
+  if (contact.instagram) out.push(`<a href="https://www.instagram.com/${encodeURIComponent(strip(contact.instagram))}/" target="_blank" rel="noopener">Instagram</a>`)
+  if (contact.carousell) out.push(`<a href="https://www.carousell.sg/u/${encodeURIComponent(strip(contact.carousell))}" target="_blank" rel="noopener">Carousell</a>`)
+  return out.join('')
+}
+
 export function renderFooter(site) {
   const footer = document.createElement('footer')
   footer.className = 'site-footer'
   const year = new Date().getFullYear()
   footer.innerHTML = `
     <div class="container">
-      <p>© ${year} SEFTCG${site?.location ? ` · ${escapeHtml(site.location)}` : ''}. Trading cards bought and sold.</p>
-      <p><a href="admin.html">Manage inventory</a></p>
+      <div class="footer-brand">
+        <img class="footer-mascot" src="assets/img/mascot.png" alt="" onerror="this.remove()">
+        <p><span class="bubble-note" aria-hidden="true"></span>© ${year} SEFTCG${site?.location ? ` · ${escapeHtml(site.location)}` : ''}. Trading cards bought and sold.</p>
+      </div>
+      <p class="footer-links">${footerLinks(site?.contact)}<a href="admin.html">Manage inventory</a></p>
     </div>`
   document.body.append(footer)
 }

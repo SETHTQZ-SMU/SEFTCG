@@ -12,6 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/styles.css">
     <link rel="stylesheet" href="assets/css/fx.css">
+    <link rel="stylesheet" href="assets/css/polish.css">
   </head>
   <body>
     <main>
@@ -30,6 +31,7 @@
               <div class="hero-actions">
                 <a class="btn btn-primary" href="shop.html">Browse cards</a>
                 <a class="btn btn-secondary" href="buyback.html">Sell your cards</a>
+                <a class="btn btn-ghost btn-telegram" id="hero-telegram" href="#" hidden>Join our Telegram</a>
               </div>
             </div>
             <div class="hero-slabs" id="hero-slabs"></div>
@@ -38,11 +40,48 @@
         </div>
       </section>
 
-      <section class="container" aria-label="SEFTCG in numbers" style="padding-top:24px">
-        <div class="stats-band reveal" id="stats"></div>
+      <section class="container" aria-label="Buy, sell or consign" style="padding-top:24px">
+        <div class="paths" id="paths">
+          <a class="path-card" href="shop.html">
+            <p class="eyebrow">Buy</p>
+            <h3>Find your next slab</h3>
+            <p>Graded slabs and sealed product, photographed exactly as they are.</p>
+            <span class="promise" id="promise-buy">Meet at Woodleigh MRT or mailed</span>
+            <span class="go">Browse cards &rarr;</span>
+          </a>
+          <a class="path-card" href="buyback.html">
+            <p class="eyebrow">Sell</p>
+            <h3>Cash for your cards</h3>
+            <p>Send photos, get a quote, and get paid on the spot.</p>
+            <span class="promise" id="promise-sell">Up to 95% buyback</span>
+            <span class="go">Get a quote &rarr;</span>
+          </a>
+          <a class="path-card" href="consign.html">
+            <p class="eyebrow">Consign</p>
+            <h3>Let us sell for you</h3>
+            <p>We list and sell your slabs on our channels and at shows.</p>
+            <span class="promise">3&ndash;8% commission, paid within 24h</span>
+            <span class="go">Consign now &rarr;</span>
+          </a>
+        </div>
       </section>
 
-      <section class="section container" aria-labelledby="grail-title" id="grail-section" hidden>
+      <section class="container" aria-label="SEFTCG in numbers" style="padding-top:24px">
+        <div class="stats-band" id="stats"></div>
+        <p class="proof-link" id="proof-link" hidden></p>
+      </section>
+
+      <section aria-labelledby="sold-title" id="sold-section" style="padding-top:56px" hidden>
+        <div class="container reveal">
+          <div class="section-heading" style="margin-bottom:28px">
+            <p class="eyebrow">Gone to new homes</p>
+            <h2 id="sold-title">Recently sold.</h2>
+          </div>
+        </div>
+        <div class="marquee reveal"><div class="marquee-track" id="sold-track"></div></div>
+      </section>
+
+      <section class="section container" aria-labelledby="grail-title" id="grail-section" hidden style="padding-top:56px">
         <div class="reveal">
           <h2 id="grail-title" class="sr-only">Grail of the tank</h2>
           <div class="spotlight" id="grail"></div>
@@ -65,16 +104,6 @@
             <div class="skeleton" style="aspect-ratio:5/9"></div>
           </div>
         </div>
-      </section>
-
-      <section aria-labelledby="sold-title" id="sold-section" style="padding-bottom:96px" hidden>
-        <div class="container reveal">
-          <div class="section-heading" style="margin-bottom:28px">
-            <p class="eyebrow">Gone to new homes</p>
-            <h2 id="sold-title">Recently sold.</h2>
-          </div>
-        </div>
-        <div class="marquee reveal"><div class="marquee-track" id="sold-track"></div></div>
       </section>
 
       <section class="section container" aria-labelledby="buy-title" style="padding-top:0">

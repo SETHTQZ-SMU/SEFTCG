@@ -150,6 +150,22 @@ document.querySelector('main').addEventListener('click', (e) => {
   openDetail(item, site)
 })
 
+/* ----- Telegram call-to-action and proof link ----- */
+
+const strip = (v) => String(v || '').trim().replace(/^@/, '')
+const tg = document.getElementById('hero-telegram')
+if (site.contact?.telegram) {
+  tg.href = `https://t.me/${strip(site.contact.telegram)}`
+  tg.target = '_blank'
+  tg.rel = 'noopener'
+  tg.hidden = false
+}
+const proof = document.getElementById('proof-link')
+if (site.contact?.carousell && site.stats?.reviews) {
+  proof.innerHTML = `Rated ${Number(site.stats.rating || 5).toFixed(1)} from ${escapeHtml(site.stats.reviews)} reviews. <a href="https://www.carousell.sg/u/${encodeURIComponent(strip(site.contact.carousell))}" target="_blank" rel="noopener">Read them on Carousell</a>`
+  proof.hidden = false
+}
+
 /* ----- How selling works ----- */
 
 document.getElementById('sell-lead').textContent = buyback.intro ?? ''
